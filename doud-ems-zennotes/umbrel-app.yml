@@ -4,7 +4,7 @@ name: ZenNotes
 tagline: Keyboard-first Markdown notes with Vim motions
 icon: https://github.com/ZenNotes/zennotes/blob/main/apps/desktop/build/icon.png?raw=true
 category: Productivity
-version: "2.93.0"
+version: "2.95.0"
 port: 7878
 description: >-
   ZenNotes is a keyboard-first, Markdown-first notes app.
@@ -36,6 +36,47 @@ support: https://github.com/ZenNotes/zennotes/issues
 gallery:
   - https://zennotes.org/images/app.png
 releaseNotes: >-
+  ## v2.95.0 (29 novembre 2026)
+  Notes reprises de la release amont `znserver v2.95.0`. Aucun changement de
+  code serveur : cette version met à jour l'application navigateur embarquée.
+
+  - Client web : le paquet embarqué passe de 2.94.0 à 2.95.0 (paquet
+    `web-2.95.0-web.h59fb39724ebb3a7c`, construit depuis ZenNotes/zennotes
+    `4d236b82`).
+  - Client web : sélection multiple de tâches. Dans la liste Tasks,
+    Cmd/Ctrl+clic, Maj+clic, Maj+flèches ou Cmd/Ctrl+A sélectionnent des
+    tâches, et `V` démarre une plage en mode Vim. La barre de sélection les
+    marque faites, leur donne une échéance ou un jour planifié, les transfère
+    vers une note, et « Actions… » contient le reste. Le message de chaque
+    action compte les tâches réellement modifiées.
+  - Client web : l'Atlas cesse de redessiner quand la carte est immobile. Une
+    carte fixe ne peint rien ; zoom, déplacement et glissement s'animent
+    comme avant, et le ciel ne dérive que lorsque l'onglet a le focus.
+  - Serveur : `/api/capabilities` inchangé (`supportsSync: 2`) ; dépendances
+    Go et `vendorHash` inchangés.
+
+  ## v2.94.0 (28 novembre 2026)
+  Notes reprises de la release amont `znserver v2.94.0`. Aucun changement de
+  code serveur : mise à jour de l'application navigateur embarquée.
+
+  - Client web : paquet `web-2.94.0-web.hf6082ed740da1d0a` (ZenNotes/zennotes
+    `bba68f21`).
+  - Client web : planifier une tâche pour un jour sans déplacer son échéance.
+    `@scheduled:` à côté de `due:`, ou « Plan for… » dans le menu contextuel
+    (`p` en mode Vim planifie pour aujourd'hui). La tâche apparaît à son jour
+    planifié dans Tasks, le tableau, les calendriers et la Timeline, et ne
+    passe en retard que lorsque son échéance est dépassée.
+  - Client web : largeur d'indentation réglable (Settings, Typography,
+    Headings), de 1 à 8 espaces par niveau.
+  - Client web : l'id de bloc d'une tâche reste lié. Une échéance, une
+    priorité, `@waiting` ou un premier tag posé sur une tâche finissant par
+    `^id` est inséré avant l'id, donc les liens et embeds de cette ligne
+    continuent de fonctionner.
+  - Client web (Vim) : `[` et `]` du calendrier Tasks changent de nouveau de
+    mois.
+  - Serveur : `/api/capabilities` inchangé ; dépendances Go et `vendorHash`
+    inchangés.
+
   ## v2.93.0 (25 novembre 2026)
   Notes reprises de la release amont `znserver v2.93.0`. Aucun changement de
   code serveur : cette version met à jour l'application navigateur embarquée.
