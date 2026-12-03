@@ -12,7 +12,9 @@ services:
       PROXY_AUTH_WHITELIST: "/api/*"
 
   api:
-    image: ghcr.io/duartesantos8/opengym-api:1.4.5
+    # Digest du manifeste amd64/linux de l'index multi-arch : cette image ne se
+    # résout pas sur arm64 (Raspberry Pi). Choix assumé, la machine est x86_64.
+    image: ghcr.io/duartesantos8/opengym-api:1.4.6@sha256:93ea03692500a5c0f91495423e2076ed313666307ef4cb47f4545d9b9ccf4121
     user: "1000:1000"
     restart: on-failure
     environment:
@@ -39,7 +41,8 @@ services:
       - ${APP_DATA_DIR}/data/coach-auth:/coach-auth
 
   web:
-    image: ghcr.io/duartesantos8/opengym-web:1.4.5
+    # Digest du manifeste amd64/linux de l'index multi-arch (pas de support arm64 ici).
+    image: ghcr.io/duartesantos8/opengym-web:1.4.6@sha256:6651da627e6f1b1f8f120427fe3ba2e0d46dff7bbe24069a983751a3c33a0974
     restart: on-failure
     depends_on:
       - api

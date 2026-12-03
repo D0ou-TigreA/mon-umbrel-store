@@ -21,7 +21,7 @@ environment:
     note: Choisis 1 APRÈS avoir créé ton profil pour fermer les inscriptions. Laisse vide tant que tu n'as pas de profil.
 category: health
 name: openGym
-version: "1.4.5"
+version: "1.4.6"
 tagline: Tracker de musculation open source, sans pub ni abonnement
 icon: https://raw.githubusercontent.com/D0ou-TigreA/mon-umbrel-store/master/doud-ems-opengym/icon.png
 description: >-
@@ -38,7 +38,28 @@ description: >-
 
 
   Le premier profil créé devient administrateur.
-releaseNotes: ""
+releaseNotes: >-
+  Mise à jour vers openGym 1.4.6 (release amont du 2 décembre 2026).
+
+  Côté serveur auto-hébergé, l'éditeur annonce : rien à changer à la mise à
+  jour — le téléphone envoie désormais son profil compressé (gzip) au serveur
+  qui l'accepte, un serveur plus ancien le reçoit comme avant. Ajouts côté
+  serveur : un événement webhook « séance démarrée », deux nouveaux outils MCP
+  (get_measurements, réglages de progression et de cardio dans create_routine /
+  update_routine), et une documentation pour faire tourner les deux conteneurs
+  sans root (docs/SELF_HOSTING.md).
+
+  Pour les apps mobiles reliées à ce serveur : calendrier de l'Avent et thèmes
+  saisonniers (neige en décembre), écran « quoi de neuf » après mise à jour,
+  dumbbells limités au matériel réellement disponible, saisie d'une séance
+  passée en texte libre, rampe d'échauffement personnalisable, disposition
+  libre des cartes Accueil et Stats, statistiques corrigées (effort, niveaux de
+  force au poids du jour, séries unilatérales comptées pour une demi-série),
+  plus environ 150 correctifs et une grosse passe sur les montres (Apple Watch,
+  Wear OS, Garmin).
+
+  Les notes amont s'adressent surtout à l'application mobile : aucun changement
+  de configuration ou de volume n'est requis pour ce serveur.
 developer: Duarte Santos
 website: https://opengym.ch
 dependencies: []
