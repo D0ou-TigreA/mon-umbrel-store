@@ -4,7 +4,7 @@ name: ZenNotes
 tagline: Keyboard-first Markdown notes with Vim motions
 icon: https://github.com/ZenNotes/zennotes/blob/main/apps/desktop/build/icon.png?raw=true
 category: Productivity
-version: "2.95.0"
+version: "2.96.0"
 port: 7878
 description: >-
   ZenNotes is a keyboard-first, Markdown-first notes app.
@@ -36,6 +36,36 @@ support: https://github.com/ZenNotes/zennotes/issues
 gallery:
   - https://zennotes.org/images/app.png
 releaseNotes: >-
+  ## v2.96.0 (2 décembre 2026)
+  Notes reprises de la release amont `znserver v2.96.0`. Changements serveur
+  réels dans cette version.
+
+  - Serveur : « Restaurer » remet une note là d'où elle a été mise à la
+    corbeille. Le serveur tient `.zennotes/trash-origins.json` dans le vault et
+    y note les notes de la corbeille qui venaient des dossiers Archive ou Quick
+    Notes ; Restaurer les rend à cet endroit, sous-dossier compris. Une note
+    sans entrée (zone notes, ou mise à la corbeille avant cette version) revient
+    dans la zone notes, comme avant (#100).
+  - Serveur : ce registre suit les déplacements — renommage d'une note ou d'un
+    dossier dans la corbeille conservé, sortie de corbeille par Move/Archive
+    effacée, entrée en corbeille enregistrée, suppression ou vidage de
+    corbeille oubliés. Les déplacements/suppressions d'une copie hors ligne
+    restent cohérents.
+  - Serveur : un registre absent, abîmé ou plus récent est lu comme vide (au
+    pire la note revient dans la zone notes) ; une écriture impossible est
+    journalisée et ne fait jamais échouer une mise à la corbeille, une
+    restauration ou une suppression. Le registre ne sort pas des listings, ni
+    du manifeste de sync, ni du flux de changements.
+  - Client web : le paquet embarqué passe de 2.95.0 à 2.96.0 (paquet
+    `web-2.96.0-web.hc983d7ea9cb4a150`, construit depuis ZenNotes/zennotes
+    `43683ee9`). Le filtre des Tasks lit les requêtes `where:`
+    (`where: #proj/test is:open`, `where: due:overdue priority:high
+    -#someday`) dans la liste, le calendrier, le tableau, la Timeline et les
+    filtres enregistrés ; Restaurer revient bien à Archive/Quick Notes ;
+    l'en-tête des Tasks compte ce que la vue affiche ; « Move to… » ne propose
+    plus un dossier database.
+  - Serveur : dépendances Go et `vendorHash` inchangés.
+
   ## v2.95.0 (29 novembre 2026)
   Notes reprises de la release amont `znserver v2.95.0`. Aucun changement de
   code serveur : cette version met à jour l'application navigateur embarquée.
