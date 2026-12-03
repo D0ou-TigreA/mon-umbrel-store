@@ -15,10 +15,10 @@ category: ai
 
 name: Hindsight
 
-# Version = version de release upstream (v1.3.0, 24/11/2026) et version du tag
+# Version = version de release upstream (v1.3.1, 02/12/2026) et version du tag
 # d'image. Jamais « latest » : umbrelOS s'en sert pour détecter les mises à
 # jour, et « latest » rend l'installation non reproductible.
-version: "1.3.0"
+version: "1.3.1"
 
 tagline: Mémoire long terme pour agents IA — API, Control Plane et MCP
 
@@ -48,28 +48,31 @@ description: >-
   L'API est protégée par une clé dérivée de l'installation ; la commande pour la
   lire est dans le README du dépôt.
 
-# Notes extraites de la liste de PR générée par upstream pour v1.3.0 (corps de
-# la release GitHub, relevé le 25/11/2026), filtrées sur ce qui se voit depuis
+# Notes extraites de la liste de PR générée par upstream pour v1.3.1 (corps de
+# la release GitHub, relevé le 03/12/2026), filtrées sur ce qui se voit depuis
 # un serveur auto-hébergé. Ce n'est pas un changelog rédigé par upstream :
 # seuls les titres de PR sont publics (aucune note de version rédigée à la main).
+# La release compte ~170 PR ; ci-dessous une sélection, pas une liste exhaustive.
 releaseNotes: >-
-  ## v1.3.0 (24 novembre 2026)
+  ## v1.3.1 (2 décembre 2026)
 
-  - Knowledge banks activées par défaut (elles étaient derrière un feature flag) : ingestion multimodale, recherche à budget de tokens, CLI `hindsight kb`, outils MCP dédiés sur `/mcp/kb/{bank_id}/`, et méthodes dans les clients Python et TypeScript.
+  ⚠️ Base de données : `pg0-embedded` passe en 0.18.1 (PostgreSQL 18.7). Le moteur embarqué change de version mineure : des migrations s'appliquent au démarrage. Sauvegardez le dossier de données avant de mettre à jour.
 
-  - Nouveaux réglages serveur : `HINDSIGHT_API_KB_ENABLE_RERANKING` (rerank par défaut des knowledge banks) et `HINDSIGHT_API_RECENCY_ALPHA` (poids de la récence dans le recall) ; `enable_reranking: false` accepté par recherche.
+  - Consolidation : série de correctifs (déduplication des verdicts avec Ollama qui bloquait la consolidation, reprise par lots après panne, nouvelle tentative différée lors d'une indisponibilité du fournisseur, verrouillage de la vérification de vivacité, rafraîchissement des pages citant une mémoire supprimée).
 
-  - MCP : instructions propres à chaque banque renvoyées dans la réponse `initialize` ; une allowlist qui ne nomme aucun outil builtin n'en enregistre plus.
+  - Knowledge banks : respectent les extensions de recherche plein texte et vectorielle ; les routes de documents acceptent les identifiants contenant « / » ; un embedder en 429 consomme un essai au lieu d'être reporté indéfiniment ; `enable_reranking` exposé à `search_knowledge_bank` côté MCP.
 
-  - Ingestion : vidéo découpée avec une borne de travail et codec inconnu refusé immédiatement ; tableur déclarant des millions de cellules lu cellule par cellule ; convertisseur Office isolé par worker ; le serveur arrête son plus gros worker avant la saturation mémoire ; PDF en échec réessayés au lieu d'être annulés.
+  - Retain / recall : un extrait est désormais analysé avec ses extraits voisins en contexte ; un tour trop long garde son rôle et son horodatage dans chaque morceau ; text2date trouve les dates d'une requête par défaut ; `proof_count` renvoyé sur les observations ; plafond optionnel de fréquence documentaire pour les requêtes BM25 courtes.
 
-  - Base de données : les migrations conservent les schémas d'extension qu'elles ne peuvent pas déplacer (search_path), et des correctifs sur les fusions de profils d'embedding.
+  - LLM : timeouts du client OpenAI construits avec `openai.Timeout` (démarrage avec openai 3.x) ; bascule vers le modèle de secours quand un tour d'outil ne renvoie ni appel ni texte ; lecture des erreurs `tool_use_failed` de Groq et des champs renvoyés en chaîne JSON ; en-têtes d'attribution Hindsight envoyés à OpenRouter par défaut.
 
-  - Performances : retain ne tient plus de connexion du pool pendant le scoring des entités ; index watermark et insertions par lots côté oracle ; recherche knowledge chronométrée par étape.
+  - API / MCP : résumé de statistiques par banque ; `detail=basic` évite le scan de péremption sur l'arbre de pages ; les 401 d'un jeton statique obsolète renvoient un défi `WWW-Authenticate: Bearer` ; `mcp_server_instructions` de la banque transmis avec fastmcp 4 / MCP SDK 2 (fastmcp plafonné à < 4) ; un retain en échec ne journalise plus le texte de la mémoire.
 
-  - LLM : slots partagés équitablement entre tenants, banques et documents, et les requêtes live passent devant les jobs de fond ; JSON malformé réparé depuis le texte brut ; un bloc `content_filter` est traité comme un refus de politique de contenu chez tous les fournisseurs.
+  - Exploitation : arrêt du pg0 embarqué quand le démarrage échoue ; une instance pg0 déjà lancée par un autre processus est réutilisée au lieu d'être traitée comme une panne ; un arrêt propre ne consomme plus le budget de nouvelle tentative d'une tâche ; les imports ne tiennent plus de connexion du pool pendant le décodage ; fichiers de profil d'embedding écrits en 0600.
 
-  - Export/import : export d'une banque inexistante refusé ; entrées d'historique et pièces jointes au-delà de 4 Go dans l'export d'une banque.
+  - Divers : le dépôt et les images ont déménagé (org `hindsightai`, images référencées comme `images.hindsight.ai`) ; les clients Python/TypeScript/Rust acceptent les valeurs d'énumération ajoutées après leur génération.
+
+  Upstream ne publie que des titres de PR pour cette version : ce résumé est une reformulation fidèle de ces titres, pas une note officielle.
 
 developer: Vectorize
 
