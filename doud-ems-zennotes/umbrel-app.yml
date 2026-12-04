@@ -4,7 +4,7 @@ name: ZenNotes
 tagline: Keyboard-first Markdown notes with Vim motions
 icon: https://github.com/ZenNotes/zennotes/blob/main/apps/desktop/build/icon.png?raw=true
 category: Productivity
-version: "2.96.0"
+version: "2.97.0"
 port: 7878
 description: >-
   ZenNotes is a keyboard-first, Markdown-first notes app.
@@ -36,6 +36,29 @@ support: https://github.com/ZenNotes/zennotes/issues
 gallery:
   - https://zennotes.org/images/app.png
 releaseNotes: >-
+  ## v2.97.0 (4 décembre 2026)
+  Notes reprises de la release amont `znserver v2.97.0`. Aucun changement de
+  code serveur : cette version met à jour l'application navigateur embarquée.
+
+  - Serveur : aucun changement annoncé en amont. Dépendances Go et `vendorHash`
+    inchangés.
+  - Client web : le paquet embarqué passe de 2.96.0 à 2.97.0 (paquet
+    `web-2.97.0-web.h8a9bc6e63d7ca071`, construit depuis ZenNotes/zennotes
+    `be42f50a`).
+  - Client web : insérer une date depuis le menu slash. `/today` insère la date
+    du jour et sa ligne affiche la date qui sera écrite ; `/date` ouvre le
+    calendrier utilisé par la vue Tasks (flèches = un jour/une semaine,
+    PageUp/PageDown = un mois, Entrée insère, Échap laisse la ligne comme si
+    `/date` n'avait jamais été tapé). La palette de commandes propose « Insert
+    Today's Date » et « Insert Date… » ; avec une cellule de tableau
+    sélectionnée, les deux écrivent dans cette cellule. Le format est une date
+    simple du type `2026-12-03`, comme `@today`.
+  - Client web : les menus d'insertion et de date ne s'ouvrent plus dans le
+    code ni dans les maths (`/` et `@` sans effet dans un bloc de code clôturé
+    ou indenté, dans le code inline, dans un bloc `$$` et dans le frontmatter).
+  - Client web : un séparateur inséré sous une ligne de texte ne la transforme
+    plus en titre (le séparateur du menu slash part après une ligne vide).
+
   ## v2.96.0 (2 décembre 2026)
   Notes reprises de la release amont `znserver v2.96.0`. Changements serveur
   réels dans cette version.
