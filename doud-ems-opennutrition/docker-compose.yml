@@ -9,7 +9,10 @@
 #     l'environnement du compose (même mécanisme que ZenNotes/Hindsight sur
 #     cette machine). Il n'est écrit nulle part dans ce dépôt ;
 #   - tous les volumes sous ${APP_DATA_DIR} ;
-#   - une seule occurrence de chaque clé (validé par un parseur strict).
+#   - une seule occurrence de chaque clé (validé par un parseur strict) ;
+#   - les variables réglables portent leur défaut ICI, en `${VAR:-défaut}` :
+#     umbrelOS n'injecte pas le `default:` du manifeste quand rien n'est
+#     enregistré (défaut mesuré le 5/12/2026 sur l'installation réelle).
 
 services:
   # umbrelOS 2.0 ne crée pas de conteneur pour ce service : il lit
@@ -96,19 +99,39 @@ services:
         set -e
         DB_PASSWORD=`printf '%s' "$$APP_SEED" | sha256sum | cut -d' ' -f1`
         export DATABASE_URL="postgres://opennutrition:$$DB_PASSWORD@db:5432/opennutrition"
+        # APP_URL : umbrelOS n'injecte PAS le `default:` du manifeste quand
+        # aucune valeur n'est enregistrée (constaté le 5/12/2026 : valeur nulle
+        # dans get_app_details et app cassée). Le défaut est donc matérialisé
+        # ici, en shell — compose n'accepte pas une substitution imbriquée du
+        # type ${APP_URL:-https://${DEVICE_DOMAIN_NAME}:4581}.
+        if [ -z "$${APP_URL:-}" ]; then
+          if [ -n "$${DEVICE_DOMAIN_NAME:-}" ]; then
+            export APP_URL="https://$${DEVICE_DOMAIN_NAME}:4581"
+          else
+            echo "openNutrition: APP_URL absent et DEVICE_DOMAIN_NAME vide" >&2
+          fi
+        fi
+        printf 'openNutrition: APP_URL=%s\n' "$${APP_URL:-<vide>}" >&2
         exec node server.js
     environment:
       APP_SEED: ${APP_SEED}
       # Adresse exacte affichée dans le navigateur, sans slash final.
       # openNutrition en dérive les cookies sécurisés, l'origine WebAuthn
       # (passkeys) et la protection CSRF.
-      APP_URL: ${APP_URL}
+      # `${APP_URL:-}` : vide si umbrelOS n'a rien enregistré ; le shell du
+      # service `app` pose alors le défaut https://<DEVICE_DOMAIN_NAME>:4581.
+      APP_URL: ${APP_URL:-}
+      # Nécessaire au défaut d'APP_URL ci-dessus : umbrelOS fournit cette
+      # variable au compose, on la transmet explicitement au conteneur.
+      DEVICE_DOMAIN_NAME: ${DEVICE_DOMAIN_NAME:-}
       # Derrière l'app_proxy Umbrel : lit X-Forwarded-For pour les rate limits.
       TRUST_PROXY: "true"
       COOKIE_SECURE: auto
       # false = inscriptions fermées après le premier compte (décision d'Édouard).
       # Le tout premier compte est toujours autorisé et devient admin.
-      REGISTRATION_OPEN: ${REGISTRATION_OPEN}
+      # `${VAR:-défaut}` : le `default:` du manifeste n'atteint pas le conteneur
+      # quand aucune valeur n'est enregistrée, le défaut doit vivre ici.
+      REGISTRATION_OPEN: ${REGISTRATION_OPEN:-false}
       LOGIN_REQUIRED: "true"
       # Migrations drizzle appliquées au premier accès à la base (déjà dans
       # l'ENV de l'image ; répété ici pour être explicite).
@@ -117,7 +140,9 @@ services:
       # Pas de liaison openGym dans un premier temps (standalone).
       OPENGYM_URL: ""
       # none | ollama | openai-compatible — aucun fournisseur par défaut.
-      AI_PROVIDER: ${AI_PROVIDER}
+      # Sans ce repli, la variable arrive vide et TOUTE route /api/v1/* répond
+      # 400 invalid_input (mesuré le 5/12/2026 sur l'installation réelle).
+      AI_PROVIDER: ${AI_PROVIDER:-none}
     volumes:
       - ${APP_DATA_DIR}/data/uploads:/data/uploads
       - ${APP_DATA_DIR}/data/next-cache:/app/.next/cache

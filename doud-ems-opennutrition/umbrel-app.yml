@@ -64,6 +64,16 @@ releaseNotes: >-
   30 novembre 2026).
 
 
+  Correctif d'emballage du 5 décembre 2026, à version inchangée (0.3.0) :
+  les trois variables réglables (APP_URL, REGISTRATION_OPEN, AI_PROVIDER)
+  portent désormais leur défaut dans le compose (`${VAR:-défaut}`) au lieu de
+  dépendre du `default:` du manifeste, qu'umbrelOS n'injecte pas quand aucune
+  valeur n'est enregistrée. Sans ce correctif, AI_PROVIDER arrivait vide et
+  toute route /api/v1/* répondait « 400 invalid_input ». Il ne s'applique
+  qu'à une installation neuve ; une instance déjà installée conserve la
+  configuration enregistrée dans ses réglages.
+
+
   - Image amont épinglée par digest d'index multi-arch (linux/amd64 et
   linux/arm64), aucun build local.
   - PostgreSQL 17 fourni par le paquet, dans le dossier de données de l'app ;
