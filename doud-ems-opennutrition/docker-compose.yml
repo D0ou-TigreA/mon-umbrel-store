@@ -21,11 +21,23 @@ services:
     environment:
       APP_HOST: doud-ems-opennutrition_app_1
       APP_PORT: 3000
-      # L'interface web reste derrière le login Umbrel. L'API /api/* est
-      # ouverte parce que l'app mobile et l'intégration openGym ne peuvent pas
-      # envoyer le cookie Umbrel ; elle garde l'authentification propre
-      # d'openNutrition (sessions + jetons d'intégration).
-      PROXY_AUTH_WHITELIST: "/api/*"
+      # DETTE ASSUMÉE ET RÉVERSIBLE (décision d'Édouard, 5/12/2026) :
+      # l'authentification du proxy Umbrel est DÉSACTIVÉE sur ce paquet, donc
+      # l'interface web est servie sans passer par :2000/app-auth.
+      # Raison : l'app iPhone est une coquille Capacitor (webview) qui charge
+      # cette UI ; elle ne sait pas terminer la redirection vers le portail
+      # Umbrel (Safari s'ouvre à la place). À RÉACTIVER dès que le client
+      # iPhone devient natif comme celui d'openGym : retirer la ligne
+      # PROXY_AUTH_ADD ci-dessous (le défaut umbrelOS est « authentification
+      # active »), remettre éventuellement PROXY_AUTH_WHITELIST: "/api/*" et
+      # bumper la version du paquet.
+      # Mécanisme repris de doud-ems-zennotes : umbrelOS lit cette variable du
+      # service app_proxy (app.ts, getAppProxyAuth) et laisse l'authentification
+      # ACTIVE sauf si la valeur est exactement "false". Un simple élargissement
+      # de PROXY_AUTH_WHITELIST ne conviendrait pas : il faudrait y lister "/"
+      # ET toutes les routes statiques de Next.js, et la whitelist ne couvre pas
+      # le HTML.
+      PROXY_AUTH_ADD: "false"
 
   # PostgreSQL 17. Le conteneur démarre en root (comportement par défaut de
   # l'image officielle) : c'est ce qui permet de dériver le mot de passe et

@@ -27,7 +27,7 @@ environment:
     note: "Analyse des photos de repas par IA. none = désactivée (aucune photo envoyée). ollama = serveur Ollama à configurer, openai-compatible = endpoint compatible OpenAI. Laisser none si tu n'as pas de fournisseur."
 category: health
 name: openNutrition
-version: "0.3.0"
+version: "0.3.0-2"
 tagline: Journal nutritionnel auto-hébergé, sans pub ni abonnement
 icon: https://raw.githubusercontent.com/D0ou-TigreA/mon-umbrel-store/master/doud-ems-opennutrition/icon.png
 description: >-
@@ -35,6 +35,13 @@ description: >-
   poids, micronutriments, recherche de produits (Open Food Facts en direct) et,
   en option, analyse des photos de repas par IA. L'app pour téléphone peut se
   synchroniser avec ce serveur.
+
+
+  ⚠️ Dette assumée : l'authentification du proxy Umbrel est désactivée sur ce
+  paquet parce que l'app iPhone est une webview ; à réactiver dès que le client
+  iPhone devient natif comme celui d'openGym. L'interface web s'ouvre donc
+  directement, mais elle garde son propre écran de connexion (compte
+  administrateur déjà créé, inscriptions fermées).
 
 
   ⚠️ Au premier lancement, ouvre l'app et crée UN compte : le premier compte
@@ -60,7 +67,26 @@ description: >-
   AGPL-3.0-or-later ; le nom et le logo openNutrition restent ceux du projet
   amont.
 releaseNotes: >-
-  Première publication dans ce store : openNutrition 0.3.0 (release amont du
+  ## Révision de paquet 0.3.0-2 (5 décembre 2026) — pas une release amont
+
+  - L'authentification du proxy Umbrel est désactivée sur ce paquet
+    (`PROXY_AUTH_ADD: "false"` sur le service app_proxy, même mécanisme que
+    doud-ems-zennotes) : l'interface web est désormais servie directement sur
+    `/`, sans redirection vers le portail :2000/app-auth. Motif : l'app iPhone
+    est une coquille Capacitor (webview) qui ne sait pas terminer ce détour,
+    Safari s'ouvrait à la place.
+  - Aucun changement de l'application elle-même : même image amont 0.3.0
+    (même tag, même digest), même PostgreSQL 17, mêmes volumes, même mot de
+    passe dérivé de l'app. L'éditeur openNutrition n'est pas concerné.
+  - L'authentification propre d'openNutrition reste active et inchangée :
+    login, sessions, jetons d'intégration, invitations. Les inscriptions
+    restent fermées (`REGISTRATION_OPEN=false`) et le compte administrateur
+    existant est conservé.
+  - Dette documentée dans le README du paquet : l'authentification du proxy
+    est à réactiver dès que le client iPhone devient natif comme celui
+    d'openGym.
+
+  ## Première publication dans ce store : openNutrition 0.3.0 (release amont du
   30 novembre 2026).
 
 
