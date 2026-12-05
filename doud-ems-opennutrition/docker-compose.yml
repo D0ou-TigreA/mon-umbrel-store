@@ -1,0 +1,128 @@
+# openNutrition 0.3.0 — paquet umbrelOS 2.0 pour le community App Store
+# « Mon Store Umbrel_EMS » (id de store : doud-ems).
+#
+# Règles tenues par ce fichier :
+#   - images épinglées par tag + digest, jamais `latest` ;
+#   - aucun `build:` (l'amont en construit une, interdit dans un paquet) ;
+#   - aucun secret en clair : le mot de passe PostgreSQL est dérivé de
+#     `${APP_SEED}`, le secret par app qu'umbrelOS calcule et injecte dans
+#     l'environnement du compose (même mécanisme que ZenNotes/Hindsight sur
+#     cette machine). Il n'est écrit nulle part dans ce dépôt ;
+#   - tous les volumes sous ${APP_DATA_DIR} ;
+#   - une seule occurrence de chaque clé (validé par un parseur strict).
+
+services:
+  # umbrelOS 2.0 ne crée pas de conteneur pour ce service : il lit
+  # APP_HOST/APP_PORT et route le port public du manifeste (4581) vers 3000.
+  app_proxy:
+    environment:
+      APP_HOST: doud-ems-opennutrition_app_1
+      APP_PORT: 3000
+      # L'interface web reste derrière le login Umbrel. L'API /api/* est
+      # ouverte parce que l'app mobile et l'intégration openGym ne peuvent pas
+      # envoyer le cookie Umbrel ; elle garde l'authentification propre
+      # d'openNutrition (sessions + jetons d'intégration).
+      PROXY_AUTH_WHITELIST: "/api/*"
+
+  # PostgreSQL 17. Le conteneur démarre en root (comportement par défaut de
+  # l'image officielle) : c'est ce qui permet de dériver le mot de passe et
+  # d'aligner les permissions des dossiers de l'hôte AVANT de lancer postgres.
+  # postgres lui-même abandonne ensuite les privilèges pour l'utilisateur
+  # `postgres` (uid 70) de l'image.
+  db:
+    # postgres:17-alpine, index OCI multi-arch épinglé (digest mesuré le
+    # 5/12/2026 sur registry-1.docker.io).
+    image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        # Mot de passe = SHA-256 hexadécimal de APP_SEED (64 caractères
+        # [0-9a-f], donc sûrs dans une URL). Fichier temporaire en 0600 dans
+        # le conteneur, jamais sur le disque de l'hôte.
+        printf '%s' "$$APP_SEED" | sha256sum | cut -d' ' -f1 > /tmp/pg_password
+        chmod 600 /tmp/pg_password
+        export POSTGRES_PASSWORD="$$(cat /tmp/pg_password)"
+        # Les bind mounts d'hôte gardent l'ownership de l'hôte : l'app tourne
+        # en uid 1000 (voir `user:` côté app), donc on aligne ses dossiers ici.
+        chown -R 1000:1000 /mnt/uploads /mnt/next-cache
+        exec docker-entrypoint.sh postgres
+    environment:
+      APP_SEED: ${APP_SEED}
+      POSTGRES_DB: opennutrition
+      POSTGRES_USER: opennutrition
+    volumes:
+      # Base PostgreSQL : c'est LE dossier à sauvegarder.
+      - ${APP_DATA_DIR}/data/db:/var/lib/postgresql/data
+      # Photos de repas conservées (vidées si l'utilisateur ne garde pas ses photos).
+      - ${APP_DATA_DIR}/data/uploads:/mnt/uploads
+      # Cache d'images de Next.js (doit être inscriptible par l'uid 1000).
+      - ${APP_DATA_DIR}/data/next-cache:/mnt/next-cache
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U opennutrition -d opennutrition"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  app:
+    # Image officielle de la release 0.3.0. Digest d'INDEX (couvre linux/amd64
+    # et linux/arm64) : mesuré le 5/12/2026 sur ghcr.io.
+    image: ghcr.io/duartesantos8/opennutrition:0.3.0@sha256:8ec452d8c1be0f5c0592d109b605e1a9013487ac69a7d1d8d516e1521e12ae1e
+    # uid/gid 1000 = utilisateur `node` présent dans l'image (node:22-bookworm-slim)
+    # et propriétaire standard des dossiers d'app Umbrel. Le processus node
+    # reste donc non-root. L'image déclare elle-même USER app ; on force 1000
+    # pour que les bind mounts d'hôte soient inscriptibles (précédent openGym
+    # et Hindsight sur cette machine).
+    user: "1000:1000"
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    # L'image n'accepte qu'une DATABASE_URL, pas des variables POSTGRES_* :
+    # on la construit au démarrage avec le même dérivé de APP_SEED que le
+    # service db, puis on rend la main à `node server.js`.
+    command:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        DB_PASSWORD=`printf '%s' "$$APP_SEED" | sha256sum | cut -d' ' -f1`
+        export DATABASE_URL="postgres://opennutrition:$$DB_PASSWORD@db:5432/opennutrition"
+        exec node server.js
+    environment:
+      APP_SEED: ${APP_SEED}
+      # Adresse exacte affichée dans le navigateur, sans slash final.
+      # openNutrition en dérive les cookies sécurisés, l'origine WebAuthn
+      # (passkeys) et la protection CSRF.
+      APP_URL: ${APP_URL}
+      # Derrière l'app_proxy Umbrel : lit X-Forwarded-For pour les rate limits.
+      TRUST_PROXY: "true"
+      COOKIE_SECURE: auto
+      # false = inscriptions fermées après le premier compte (décision d'Édouard).
+      # Le tout premier compte est toujours autorisé et devient admin.
+      REGISTRATION_OPEN: ${REGISTRATION_OPEN}
+      LOGIN_REQUIRED: "true"
+      # Migrations drizzle appliquées au premier accès à la base (déjà dans
+      # l'ENV de l'image ; répété ici pour être explicite).
+      AUTO_MIGRATE: "true"
+      UPLOAD_DIR: /data/uploads
+      # Pas de liaison openGym dans un premier temps (standalone).
+      OPENGYM_URL: ""
+      # none | ollama | openai-compatible — aucun fournisseur par défaut.
+      AI_PROVIDER: ${AI_PROVIDER}
+    volumes:
+      - ${APP_DATA_DIR}/data/uploads:/data/uploads
+      - ${APP_DATA_DIR}/data/next-cache:/app/.next/cache
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

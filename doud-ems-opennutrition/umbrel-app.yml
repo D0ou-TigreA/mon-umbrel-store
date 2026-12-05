@@ -1,0 +1,90 @@
+manifestVersion: 2.0
+id: doud-ems-opennutrition
+storage:
+  dataRoot: data
+environment:
+  - name: APP_URL
+    services:
+      - app
+    default: https://${DEVICE_DOMAIN_NAME}:4581
+    note: "Adresse complète utilisée pour ouvrir openNutrition (https://, nom d'hôte et port), sans slash final. Elle doit correspondre exactement à l'adresse du navigateur — les cookies sécurisés, les passkeys et la protection CSRF en dérivent. La changer après avoir créé un compte invalide les passkeys existantes."
+  - name: REGISTRATION_OPEN
+    services:
+      - app
+    default: "false"
+    options:
+      - "false"
+      - "true"
+    note: "Laisse sur false pour garder les inscriptions fermées. Le tout premier compte est toujours autorisé et devient administrateur, même avec false. À true, n'importe qui atteignant l'app peut créer un compte."
+  - name: AI_PROVIDER
+    services:
+      - app
+    default: "none"
+    options:
+      - "none"
+      - "ollama"
+      - "openai-compatible"
+    note: "Analyse des photos de repas par IA. none = désactivée (aucune photo envoyée). ollama = serveur Ollama à configurer, openai-compatible = endpoint compatible OpenAI. Laisser none si tu n'as pas de fournisseur."
+category: health
+name: openNutrition
+version: "0.3.0"
+tagline: Journal nutritionnel auto-hébergé, sans pub ni abonnement
+icon: https://raw.githubusercontent.com/D0ou-TigreA/mon-umbrel-store/master/doud-ems-opennutrition/icon.png
+description: >-
+  Journal alimentaire et suivi nutritionnel auto-hébergés : repas, objectifs,
+  poids, micronutriments, recherche de produits (Open Food Facts en direct) et,
+  en option, analyse des photos de repas par IA. L'app pour téléphone peut se
+  synchroniser avec ce serveur.
+
+
+  ⚠️ Au premier lancement, ouvre l'app et crée UN compte : le premier compte
+  créé sur une base vide devient automatiquement administrateur, même avec les
+  inscriptions fermées (REGISTRATION_OPEN=false). C'est normal, et c'est la
+  seule chose à faire. Ensuite, les inscriptions restent fermées ; pour inviter
+  quelqu'un, l'administrateur génère un code à usage unique (7 jours) dans
+  Réglages → Compte → Invitations.
+
+
+  L'app arrive avec un catalogue d'aliments génériques vide : la recherche
+  interroge Open Food Facts à la volée. Le jeu de données USDA/DSLD facultatif
+  n'est pas importé par ce paquet (il demanderait un conteneur d'outils
+  séparé).
+
+
+  PostgreSQL et les photos conservées vivent dans le dossier de données de
+  l'app, sauvegardé par umbrelOS ; sauvegarde et restauration sont documentées
+  dans le dépôt amont (docs/backup-restore.md).
+
+
+  Paquet communautaire non officiel, sans lien avec l'éditeur. Code sous
+  AGPL-3.0-or-later ; le nom et le logo openNutrition restent ceux du projet
+  amont.
+releaseNotes: >-
+  Première publication dans ce store : openNutrition 0.3.0 (release amont du
+  30 novembre 2026).
+
+
+  - Image amont épinglée par digest d'index multi-arch (linux/amd64 et
+  linux/arm64), aucun build local.
+  - PostgreSQL 17 fourni par le paquet, dans le dossier de données de l'app ;
+  le mot de passe est dérivé du secret de l'app (APP_SEED) et n'est jamais
+  écrit dans le dépôt.
+  - Migrations de schéma appliquées automatiquement au démarrage
+  (AUTO_MIGRATE=true, déjà présent dans l'image).
+  - Inscriptions fermées par défaut (REGISTRATION_OPEN=false) : le premier
+  compte créé devient administrateur, les suivants passent par invitation.
+  - Intégration openGym désactivée (OPENGYM_URL vide) : installation
+  autonome.
+developer: Duarte Santos
+website: https://opennutrition.ch
+dependencies: []
+repo: https://github.com/DuarteSantos8/openNutrition
+support: https://github.com/DuarteSantos8/openNutrition/issues
+port: 4581
+requiresHttps: true
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: Edouard Miels
+submission: https://github.com/D0ou-TigreA/mon-umbrel-store
