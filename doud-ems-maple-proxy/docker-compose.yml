@@ -1,0 +1,95 @@
+# Maple Proxy 0.5.1 — paquet umbrelOS 2.0 pour le community App Store
+# « Mon Store Umbrel_EMS » (id de store : doud-ems).
+#
+# Règles tenues par ce fichier :
+#   - image amont épinglée par TAG + DIGEST, jamais `latest` ;
+#   - aucun `build:` ;
+#   - aucun secret dans le dépôt : aucune clé Maple n'est embarquée, chaque
+#     client envoie la sienne en `Authorization: Bearer <clé Maple>` ;
+#   - les seuls volumes sont sous ${APP_DATA_DIR} ;
+#   - une seule occurrence de chaque clé (validé par un parseur strict avant
+#     publication) ;
+#   - PAS de service `app_proxy` : cette app n'a pas d'interface web. Le champ
+#     `port:` du manifeste (8080) est obligatoire dans le schéma umbrelOS mais
+#     aucun proxy ne le sert — voir le README de l'app.
+
+services:
+  # Aligne le dossier de données sur l'utilisateur de l'image. L'image
+  # maple-proxy déclare `USER maple`, uid/gid 1001:1001 (lu dans son
+  # /etc/passwd, pas supposé). Les bind mounts d'hôte gardent l'ownership de
+  # l'hôte et umbrelOS ne chown pas de façon fiable : sans cette étape, le
+  # conteneur ne peut pas écrire son secret de cache.
+  init:
+    image: alpine:3.19
+    user: "0:0"
+    command: sh -c "mkdir -p /data && chown -R 1001:1001 /data"
+    restart: "no"
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+
+  # Nom de service = contrat d'intégration. umbrelOS nomme le conteneur
+  # <app_id>_<service>_1, donc les autres apps joignent :
+  #   http://doud-ems-maple-proxy_server_1:8080/v1
+  server:
+    # Digest d'INDEX multi-arch du tag 0.5.1 (mesuré sur ghcr.io le 6/12/2026) :
+    #   index 0.5.1 = sha256:2fdff64378e418c4baf4542a5f1f933175f6592107736077eadadcda57b25c3c
+    #   linux/amd64 = sha256:a50c3ce1dcda8346b6bb28f109b5d509c05c3584b21722ecaa1cfe9cf938a4dc
+    #   linux/arm64 = sha256:d338f0572f5972d914c6ce217bf643d165825d291f781efe244d1cd8e1659368
+    # Épingler l'index (et non le manifeste d'une seule architecture) fait
+    # résoudre la même référence sur amd64 et arm64.
+    # Ne pas revenir à 0.4.x : cassé contre l'enclave actuelle (502
+    # « Encryption error: transport-v2 request is invalid »).
+    image: ghcr.io/mapleprivacylabs/maple-proxy:0.5.1@sha256:2fdff64378e418c4baf4542a5f1f933175f6592107736077eadadcda57b25c3c
+    # Même uid/gid que `USER maple` dans l'image (lu dans /etc/passwd).
+    user: "1001:1001"
+    restart: unless-stopped
+    stop_grace_period: 30s
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    environment:
+      # À l'intérieur du réseau Docker : 0.0.0.0, sinon les autres apps ne
+      # joignent pas le conteneur. Aucun port n'est publié sur le LAN (pas de
+      # `ports:`), donc rien n'est exposé hors du réseau interne d'umbrelOS.
+      MAPLE_HOST: "0.0.0.0"
+      MAPLE_PORT: "8080"
+      # MAPLE_API_KEY reste VOLONTAIREMENT absente : une clé par défaut rendrait
+      # le quota consommable par n'importe quelle app du réseau interne.
+      # MAPLE_BACKEND_URL et MAPLE_PCR0_ENVIRONMENT=production viennent de
+      # l'image elle-même (https://enclave.trymaple.ai, production).
+    # MAPLE_CACHE_NAMESPACE_ROOT n'est PAS un chemin mais un secret client
+    # (base64 de 32 octets aléatoires, cf. proxy/README.md amont) qui garde les
+    # entrées de cache provider stables entre redémarrages. Il est généré une
+    # seule fois, au premier démarrage, puis relu depuis le dossier de données :
+    # jamais régénéré, jamais dans le dépôt, jamais journalisé.
+    command:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        SECRET_FILE=/data/cache-namespace-root
+        if [ ! -s "$$SECRET_FILE" ]; then
+          mkdir -p /data
+          head -c 32 /dev/urandom | base64 | tr -d '\n' > "$$SECRET_FILE.tmp"
+          chmod 600 "$$SECRET_FILE.tmp"
+          mv "$$SECRET_FILE.tmp" "$$SECRET_FILE"
+        fi
+        MAPLE_CACHE_NAMESPACE_ROOT="$$(cat "$$SECRET_FILE")"
+        export MAPLE_CACHE_NAMESPACE_ROOT
+        exec /usr/local/bin/maple-proxy
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+    healthcheck:
+      # /health répond {"service":"maple-proxy","status":"ok","version":"0.5.1"}
+      # sans authentification. curl est présent dans l'image (le HEALTHCHECK
+      # amont l'utilise déjà).
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/health || exit 1"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

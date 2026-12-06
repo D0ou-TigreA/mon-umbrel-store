@@ -1,0 +1,69 @@
+manifestVersion: 2.0
+id: doud-ems-maple-proxy
+name: Maple Proxy
+tagline: Proxy OpenAI-compatible local pour Maple.ai, sans interface web
+icon: https://raw.githubusercontent.com/D0ou-TigreA/mon-umbrel-store/master/doud-ems-maple-proxy/icon.png
+category: ai
+version: "0.5.1"
+port: 8080
+description: >-
+  Expose le proxy OpenAI-compatible de Maple.ai (maple-proxy) sur le réseau
+  interne d'umbrelOS, pour que PLUSIEURS apps puissent s'en servir comme d'un
+  endpoint compatible OpenAI.
+
+
+  ⚠️ Cette app n'a AUCUNE interface web. Le bouton Ouvrir de la tuile ne mène
+  à rien d'utile : il pointe sur le port 8080, qu'aucun proxy web ne sert ici
+  (le champ port est obligatoire dans un manifeste umbrelOS). L'usage se fait
+  par URL interne depuis une autre app :
+
+
+  http://doud-ems-maple-proxy_server_1:8080/v1
+
+
+  Chaque client envoie SA PROPRE clé Maple dans l'en-tête
+  Authorization: Bearer <clé Maple>. Aucune clé n'est embarquée dans le paquet :
+  sans clé la requête échoue (502), avec une clé invalide elle est refusée
+  (401). Le quota consommé est donc celui du porteur de la clé, jamais celui
+  d'une clé partagée par l'app.
+
+
+  Endpoints : GET /v1/models, POST /v1/chat/completions,
+  POST /v1/embeddings, POST /v1/systemone, plus GET /health (sans clé).
+  Le proxy est sans état et sans base de données ; les requêtes sortent vers
+  l'enclave Maple (https://enclave.trymaple.ai). Seul un secret de cache
+  provider est persisté, dans le dossier de données de l'app.
+
+
+  Paquet communautaire non officiel, sans lien avec Maple Privacy Labs. Code
+  amont sous licence du dépôt MaplePrivacyLabs/Maple ; le nom Maple reste celui
+  du projet amont.
+releaseNotes: >-
+  ## Première publication dans ce store : Maple Proxy 0.5.1 (21 novembre 2026)
+
+  - Image amont `ghcr.io/mapleprivacylabs/maple-proxy` épinglée par digest
+    d'INDEX multi-arch 0.5.1 : la même référence se résout en linux/amd64 et
+    linux/arm64. Jamais `latest`.
+  - Version 0.5.1 imposée par les faits mesurés sur cette installation : les
+    versions 0.4.x échouent contre l'enclave actuelle (« Encryption error:
+    transport-v2 request is invalid », HTTP 502) ; 0.5.1 est saine.
+  - Aucune clé Maple dans le paquet : chaque app appelle le proxy avec sa
+    propre clé Bearer. Sans clé → 502, clé invalide → 401.
+  - Écoute sur 0.0.0.0:8080 À L'INTÉRIEUR du réseau Docker uniquement ;
+    aucun port publié sur le LAN, aucun service app_proxy.
+  - Secret `MAPLE_CACHE_NAMESPACE_ROOT` généré une seule fois au premier
+    démarrage et persisté dans le dossier de données (0600), pour garder les
+    entrées de cache provider stables entre redémarrages.
+developer: Maple Privacy Labs
+website: https://trymaple.ai
+dependencies: []
+repo: https://github.com/MaplePrivacyLabs/Maple
+support: https://github.com/MaplePrivacyLabs/Maple/issues
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: Edouard Miels
+submission: https://github.com/D0ou-TigreA/mon-umbrel-store
+storage:
+  dataRoot: data
