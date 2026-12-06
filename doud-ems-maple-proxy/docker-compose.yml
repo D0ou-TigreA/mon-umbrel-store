@@ -62,9 +62,17 @@ services:
     # entrées de cache provider stables entre redémarrages. Il est généré une
     # seule fois, au premier démarrage, puis relu depuis le dossier de données :
     # jamais régénéré, jamais dans le dépôt, jamais journalisé.
+    # L'image amont se termine par ENTRYPOINT ["/usr/local/bin/maple-proxy"].
+    # Un `command:` SE CONCATÈNE à l'ENTRYPOINT, il ne le remplace pas :
+    # sans entrypoint explicite, Docker lançait
+    #   /usr/local/bin/maple-proxy /bin/sh -c "..."
+    # et le binaire (clap, aucun argument positionnel) sortait en code 2
+    # (« unexpected argument '/bin/sh' found ») → crash-loop 0.5.1.
+    # On remplace donc l'ENTRYPOINT par un shell et on lui passe le script
+    # comme unique commande ; le script finit par `exec
+    # /usr/local/bin/maple-proxy`, qui devient PID 1 et reçoit SIGTERM.
+    entrypoint: ["/bin/sh", "-c"]
     command:
-      - /bin/sh
-      - -c
       - |
         set -e
         SECRET_FILE=/data/cache-namespace-root

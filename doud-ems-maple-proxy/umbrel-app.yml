@@ -4,7 +4,7 @@ name: Maple Proxy
 tagline: Proxy OpenAI-compatible local pour Maple.ai, sans interface web
 icon: https://raw.githubusercontent.com/D0ou-TigreA/mon-umbrel-store/master/doud-ems-maple-proxy/icon.png
 category: ai
-version: "0.5.1"
+version: "0.5.1-2"
 port: 8080
 description: >-
   Expose le proxy OpenAI-compatible de Maple.ai (maple-proxy) sur le réseau
@@ -39,6 +39,24 @@ description: >-
   amont sous licence du dépôt MaplePrivacyLabs/Maple ; le nom Maple reste celui
   du projet amont.
 releaseNotes: >-
+  ## Révision de paquet 0.5.1-2 (6 décembre 2026) — l'image amont reste 0.5.1
+
+  Ce n'est PAS une release amont : même image, même digest, seule la
+  configuration du conteneur change.
+
+  - Correction du démarrage : l'image porte
+    `ENTRYPOINT ["/usr/local/bin/maple-proxy"]`, et un `command:` Docker
+    s'ajoute à l'entrypoint au lieu de le remplacer. Le conteneur exécutait
+    donc `maple-proxy /bin/sh -c "…"` et sortait aussitôt (« unexpected
+    argument '/bin/sh' found »), en boucle.
+  - Le compose déclare désormais `entrypoint: ["/bin/sh", "-c"]` et passe le
+    script de génération du secret de cache comme unique commande ; le script
+    finit par `exec /usr/local/bin/maple-proxy`.
+  - Aucun autre changement : ni l'image, ni le digest, ni l'absence de
+    `MAPLE_API_KEY`, ni l'absence de `ports:`.
+  - Le dossier de données est conservé : faire **Update**, pas une
+    réinstallation (le `cache-namespace-root` déjà généré serait perdu).
+
   ## Première publication dans ce store : Maple Proxy 0.5.1 (21 novembre 2026)
 
   - Image amont `ghcr.io/mapleprivacylabs/maple-proxy` épinglée par digest
