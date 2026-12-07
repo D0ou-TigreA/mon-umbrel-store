@@ -4,7 +4,7 @@ name: ZenNotes
 tagline: Keyboard-first Markdown notes with Vim motions
 icon: https://github.com/ZenNotes/zennotes/blob/main/apps/desktop/build/icon.png?raw=true
 category: Productivity
-version: "2.97.0"
+version: "2.98.0"
 port: 7878
 description: >-
   ZenNotes is a keyboard-first, Markdown-first notes app.
@@ -36,6 +36,34 @@ support: https://github.com/ZenNotes/zennotes/issues
 gallery:
   - https://zennotes.org/images/app.png
 releaseNotes: >-
+  ## v2.98.0 (7 décembre 2026)
+  Notes reprises de la release amont `znserver v2.98.0`. Aucun changement de
+  code serveur : cette version met à jour l'application navigateur embarquée.
+
+  - Serveur : aucun changement annoncé en amont. Dépendances Go et `vendorHash`
+    inchangés ; `/api/capabilities` inchangé.
+  - Client web : le paquet embarqué passe de 2.97.0 à 2.98.0 (paquet
+    `web-2.98.0-web.h41092b4abda4b8e0`, construit depuis ZenNotes/zennotes
+    `b86166f3`).
+  - Client web : une nouvelle tâche atterrit dans un dossier Task, là où la vue
+    Tasks l'affiche. Quand des Task folders sont définis, « + New task », « New
+    Task » dans la palette, `:newtask` et `a` en mode Vim la placent dans le
+    premier Task folder si l'emplacement par défaut est en dehors de ces
+    dossiers. Un « Default tasks location » choisi explicitement est conservé,
+    avec un message signalant que la tâche a été ajoutée hors des Task folders
+    (#1157).
+  - Client web : un lien non collé ne propose plus de devenir un embed. Le menu
+    Embed / Bookmark / URL ne s'ouvre que sur un collage, pas pour un lien
+    arrivé par la synchro, `zn append`, un agent ou une capture Web Clipper.
+  - Client web : adopter les réglages du Cloud tranche la question (#1159).
+    Une différence dans `vault.json` qui n'est que du formatage ne demande plus
+    quels réglages garder.
+  - Client web : les diagrammes D2 sont dessinés avec D2 0.3.0 (#1154), dont le
+    worker démarre aussi dans Safari.
+  - Client web : fenêtres de la taille d'un téléphone — les menus slash près du
+    bas s'ouvrent au-dessus de la ligne, et le curseur reste visible après une
+    insertion de slash ou de date (#1150, #1148).
+
   ## v2.97.0 (4 décembre 2026)
   Notes reprises de la release amont `znserver v2.97.0`. Aucun changement de
   code serveur : cette version met à jour l'application navigateur embarquée.
