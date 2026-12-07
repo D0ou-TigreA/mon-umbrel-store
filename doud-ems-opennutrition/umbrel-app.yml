@@ -27,7 +27,7 @@ environment:
     note: "Analyse des photos de repas par IA. none = désactivée (aucune photo envoyée). ollama = serveur Ollama à configurer, openai-compatible = endpoint compatible OpenAI. Laisser none si tu n'as pas de fournisseur."
 category: health
 name: openNutrition
-version: "0.3.0-2"
+version: "0.3.1"
 tagline: Journal nutritionnel auto-hébergé, sans pub ni abonnement
 icon: https://raw.githubusercontent.com/D0ou-TigreA/mon-umbrel-store/master/doud-ems-opennutrition/icon.png
 description: >-
@@ -67,50 +67,58 @@ description: >-
   AGPL-3.0-or-later ; le nom et le logo openNutrition restent ceux du projet
   amont.
 releaseNotes: >-
-  ## Révision de paquet 0.3.0-2 (5 décembre 2026) — pas une release amont
+  ## openNutrition 0.3.1 (release amont du 6 décembre 2026)
 
-  - L'authentification du proxy Umbrel est désactivée sur ce paquet
-    (`PROXY_AUTH_ADD: "false"` sur le service app_proxy, même mécanisme que
-    doud-ems-zennotes) : l'interface web est désormais servie directement sur
-    `/`, sans redirection vers le portail :2000/app-auth. Motif : l'app iPhone
-    est une coquille Capacitor (webview) qui ne sait pas terminer ce détour,
-    Safari s'ouvrait à la place.
-  - Aucun changement de l'application elle-même : même image amont 0.3.0
-    (même tag, même digest), même PostgreSQL 17, mêmes volumes, même mot de
-    passe dérivé de l'app. L'éditeur openNutrition n'est pas concerné.
-  - L'authentification propre d'openNutrition reste active et inchangée :
-    login, sessions, jetons d'intégration, invitations. Les inscriptions
-    restent fermées (`REGISTRATION_OPEN=false`) et le compte administrateur
-    existant est conservé.
-  - Dette documentée dans le README du paquet : l'authentification du proxy
-    est à réactiver dès que le client iPhone devient natif comme celui
-    d'openGym.
-
-  ## Première publication dans ce store : openNutrition 0.3.0 (release amont du
-  30 novembre 2026).
+  Notes de l'éditeur reformulées en français et filtrées sur ce qui se voit
+  depuis un serveur auto-hébergé (le reste de la release amont concerne les
+  apps Android/iPhone). Source : release GitHub `v0.3.1`.
 
 
-  Correctif d'emballage du 5 décembre 2026, à version inchangée (0.3.0) :
-  les trois variables réglables (APP_URL, REGISTRATION_OPEN, AI_PROVIDER)
-  portent désormais leur défaut dans le compose (`${VAR:-défaut}`) au lieu de
-  dépendre du `default:` du manifeste, qu'umbrelOS n'injecte pas quand aucune
-  valeur n'est enregistrée. Sans ce correctif, AI_PROVIDER arrivait vide et
-  toute route /api/v1/* répondait « 400 invalid_input ». Il ne s'applique
-  qu'à une installation neuve ; une instance déjà installée conserve la
-  configuration enregistrée dans ses réglages.
+  Correctifs côté serveur :
+
+  - l'enregistrement fonctionne en http simple sur une adresse de réseau local
+    (échec « Something went wrong » corrigé) ;
+  - une adresse IP dans APP_URL ne casse plus le lien openGym ni la page de
+    progression ;
+  - un mot de passe de base contenant `#` `@` `/` `?` `%` fonctionne ;
+  - les imports ne comptent plus un jour deux fois à cause d'une ligne
+    « Total » ;
+  - l'import en masse Open Food Facts relit l'export courant, et les valeurs
+    impossibles déclenchent un avertissement.
 
 
-  - Image amont épinglée par digest d'index multi-arch (linux/amd64 et
-  linux/arm64), aucun build local.
-  - PostgreSQL 17 fourni par le paquet, dans le dossier de données de l'app ;
-  le mot de passe est dérivé du secret de l'app (APP_SEED) et n'est jamais
-  écrit dans le dépôt.
-  - Migrations de schéma appliquées automatiquement au démarrage
-  (AUTO_MIGRATE=true, déjà présent dans l'image).
-  - Inscriptions fermées par défaut (REGISTRATION_OPEN=false) : le premier
-  compte créé devient administrateur, les suivants passent par invitation.
-  - Intégration openGym désactivée (OPENGYM_URL vide) : installation
-  autonome.
+  Nouveau et corrigé dans l'application web :
+
+  - connexion sur un autre appareil par code à usage unique (Réglages →
+    Compte), utile pour coupler les apps téléphone ;
+  - modifier et supprimer ses propres produits et compléments ;
+  - ajouter un produit avec les valeurs par portion, telles qu'imprimées sur
+    l'étiquette ;
+  - ingrédients de recette par code-barres, scanné ou saisi ;
+  - répartition protéines/glucides/lipides en %, et énergie de repos mesurée
+    au lieu de la formule ;
+  - anneaux de progression plus contrastés, avec couleur personnelle ;
+  - estimation de masse grasse « Navy » qui indique ce qu'il lui manque ;
+  - imports FatSecret (rapport détaillé, toutes langues) et Lifesum ;
+  - interface en vietnamien ;
+  - analyse de photo : un bol de riz est reconnu comme riz cuit, pas riz sec ;
+  - lien openGym : dit quand il faut un serveur, ou quand le serveur n'autorise
+    pas encore l'adresse d'openGym ;
+  - libellés : fibres, sucres et amidon sous glucides, lipides et oméga-3 sous
+    lipides ; « – » au lieu de « 0 µg » quand aucun aliment ne renseigne une
+    vitamine ; œufs, bananes ou une tranche commencent à une pièce.
+
+
+  Emballage de ce paquet :
+
+  - même compose qu'en 0.3.0-2 : PostgreSQL 17 fourni par le paquet, variables,
+    volumes et secrets inchangés ; authentification du proxy Umbrel toujours
+    désactivée (dette documentée, pour l'app iPhone/webview) ;
+  - image amont épinglée tag 0.3.1 + digest linux/amd64 (voir le commentaire du
+    compose : cette épingle ne se résout pas sur arm64) ;
+  - migrations de schéma : `AUTO_MIGRATE=true` est déjà posé par l'image, elles
+    s'appliquent donc au démarrage ; la release amont ne documente aucune
+    migration particulière.
 developer: Duarte Santos
 website: https://opennutrition.ch
 dependencies: []
