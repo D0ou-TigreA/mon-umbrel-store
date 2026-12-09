@@ -27,7 +27,7 @@ environment:
     note: "Analyse des photos de repas par IA. none = désactivée (aucune photo envoyée). ollama = serveur Ollama à configurer, openai-compatible = endpoint compatible OpenAI. Laisser none si tu n'as pas de fournisseur."
 category: health
 name: openNutrition
-version: "0.3.1"
+version: "0.3.2"
 tagline: Journal nutritionnel auto-hébergé, sans pub ni abonnement
 icon: https://raw.githubusercontent.com/D0ou-TigreA/mon-umbrel-store/master/doud-ems-opennutrition/icon.png
 description: >-
@@ -67,58 +67,55 @@ description: >-
   AGPL-3.0-or-later ; le nom et le logo openNutrition restent ceux du projet
   amont.
 releaseNotes: >-
-  ## openNutrition 0.3.1 (release amont du 6 décembre 2026)
+  ## openNutrition 0.3.2 (release amont du 8 décembre 2026)
 
   Notes de l'éditeur reformulées en français et filtrées sur ce qui se voit
-  depuis un serveur auto-hébergé (le reste de la release amont concerne les
-  apps Android/iPhone). Source : release GitHub `v0.3.1`.
+  depuis un serveur auto-hébergé (le reste de la release concerne les apps
+  Android/iPhone). Source : release GitHub `v0.3.2`.
 
 
-  Correctifs côté serveur :
+  Nouveau côté serveur / web :
 
-  - l'enregistrement fonctionne en http simple sur une adresse de réseau local
-    (échec « Something went wrong » corrigé) ;
-  - une adresse IP dans APP_URL ne casse plus le lien openGym ni la page de
-    progression ;
-  - un mot de passe de base contenant `#` `@` `/` `?` `%` fonctionne ;
-  - les imports ne comptent plus un jour deux fois à cause d'une ligne
-    « Total » ;
-  - l'import en masse Open Food Facts relit l'export courant, et les valeurs
-    impossibles déclenchent un avertissement.
+  - plan de repas cochable : associer ses repas enregistrés à des jours de la
+    semaine ; chaque jour, ils attendent dans le repas du jour et un tap les
+    journalise ;
+  - recherche Open Food Facts par pays (Réglages → Général), avec proposition
+    « Search in <pays> » à côté de « Search everywhere » ;
+  - créer une recette à partir d'un repas (menu ··· du repas) : ses aliments
+    deviennent les ingrédients de la recette ;
+  - l'écran Stats est réorganisable : masquer les cartes inutiles et les
+    réordonner (Réglages → Apparence & Aujourd'hui) ;
+  - « Most often » dans Récents : les aliments les plus journalisés sur
+    90 jours avec leur nombre d'occurrences ;
+  - copier sa journée en texte (bas de l'écran Today) pour la coller dans un
+    chat IA, et « Describe your meal » relit une réponse collée (lignes, JSON
+    ou CSV) ;
+  - les imports créent des aliments réutilisables quand une ligne porte un
+    poids ;
+  - import d'une table d'aliments CSV personnelle (`npm run import:csv`, voir
+    docs/data-sources.md), licence affichée sur la page about ;
+  - chinois simplifié et chinois traditionnel (recherche comprise) ;
+  - un aliment aux valeurs incomplètes peut être copié puis complété comme
+    aliment personnel (la copie garde le code-barres) ;
+  - les admins serveur peuvent importer la base taïwanaise TFDA
+    (`npm run import:tfda`) ;
+  - corrigé : le lien openGym fonctionne quand openGym tourne sur son propre
+    sous-domaine, sans OPENGYM_URL ;
+  - la recherche « Describe your meal » et l'analyse de photos préfèrent un
+    aliment personnel, même nommé dans votre langue.
 
 
-  Nouveau et corrigé dans l'application web :
-
-  - connexion sur un autre appareil par code à usage unique (Réglages →
-    Compte), utile pour coupler les apps téléphone ;
-  - modifier et supprimer ses propres produits et compléments ;
-  - ajouter un produit avec les valeurs par portion, telles qu'imprimées sur
-    l'étiquette ;
-  - ingrédients de recette par code-barres, scanné ou saisi ;
-  - répartition protéines/glucides/lipides en %, et énergie de repos mesurée
-    au lieu de la formule ;
-  - anneaux de progression plus contrastés, avec couleur personnelle ;
-  - estimation de masse grasse « Navy » qui indique ce qu'il lui manque ;
-  - imports FatSecret (rapport détaillé, toutes langues) et Lifesum ;
-  - interface en vietnamien ;
-  - analyse de photo : un bol de riz est reconnu comme riz cuit, pas riz sec ;
-  - lien openGym : dit quand il faut un serveur, ou quand le serveur n'autorise
-    pas encore l'adresse d'openGym ;
-  - libellés : fibres, sucres et amidon sous glucides, lipides et oméga-3 sous
-    lipides ; « – » au lieu de « 0 µg » quand aucun aliment ne renseigne une
-    vitamine ; œufs, bananes ou une tranche commencent à une pièce.
+  Migrations : 0019 et 0021 (clés de recherche chinoises) et 0020 (les
+  entrées de journal se souviennent de leur repas enregistré) s'appliquent au
+  démarrage avec AUTO_MIGRATE=true, déjà posé par l'image.
 
 
   Emballage de ce paquet :
 
-  - même compose qu'en 0.3.0-2 : PostgreSQL 17 fourni par le paquet, variables,
-    volumes et secrets inchangés ; authentification du proxy Umbrel toujours
-    désactivée (dette documentée, pour l'app iPhone/webview) ;
-  - image amont épinglée tag 0.3.1 + digest linux/amd64 (voir le commentaire du
-    compose : cette épingle ne se résout pas sur arm64) ;
-  - migrations de schéma : `AUTO_MIGRATE=true` est déjà posé par l'image, elles
-    s'appliquent donc au démarrage ; la release amont ne documente aucune
-    migration particulière.
+  - compose inchangé hormis l'image : mêmes variables, volumes, secrets ;
+    authentification du proxy Umbrel toujours désactivée (dette documentée) ;
+  - image amont épinglée tag 0.3.2 + digest linux/amd64 (voir le commentaire
+    du compose : cette épingle ne se résout pas sur arm64).
 developer: Duarte Santos
 website: https://opennutrition.ch
 dependencies: []
