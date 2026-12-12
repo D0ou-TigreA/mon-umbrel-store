@@ -35,12 +35,13 @@ services:
       - -c
       - |
         mkdir -p /data/vault
-        echo "Obsidian Headless prêt. Lancez 'ob login' puis 'ob sync-setup' dans ce terminal (dossier local : /data/vault)."
+        : > /data/sync.log
+        echo "Obsidian Headless prêt. Lancez 'ob login' puis 'ob sync-setup' dans ce terminal (dossier local : /data/vault)." | tee -a /data/sync.log
         while true; do
           if [ ! -f /data/config/obsidian-headless/auth_token ]; then
-            echo "[$$(date -u +%H:%M:%S)] pas de jeton (ob login attendu) — nouvelle vérification dans 10 s"
+            echo "[$$(date -u +%H:%M:%S)] pas de jeton (ob login attendu) — nouvelle vérification dans 10 s" >> /data/sync.log
           else
-            cd /data/vault && ob sync --continuous --path /data/vault || echo "[$$(date -u +%H:%M:%S)] ob sync s'est arrêté (code $$?), nouvelle tentative dans 10 s"
+            cd /data/vault && ob sync --continuous --path /data/vault >> /data/sync.log 2>&1 || echo "[$$(date -u +%H:%M:%S)] ob sync s'est arrêté (code $$?), nouvelle tentative dans 10 s" >> /data/sync.log
           fi
           sleep 10
         done

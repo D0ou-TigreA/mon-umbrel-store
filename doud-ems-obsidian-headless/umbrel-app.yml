@@ -18,7 +18,7 @@ folderAccess:
         targetPath: /data/vault
 category: productivity
 name: Obsidian Headless
-version: "0.1.4"
+version: "0.1.5"
 tagline: Client de synchronisation Obsidian 100 % headless, sans UI
 icon: https://raw.githubusercontent.com/D0ou-TigreA/mon-umbrel-store/master/doud-ems-obsidian-headless/icon.png
 description: >-
@@ -50,6 +50,11 @@ description: >-
   Le service Obsidian Sync est un produit payant d'Obsidian : ce paquet ne
   le remplace pas et ne l'inclut pas.
 releaseNotes: >-
+  0.1.5 : la sortie de `ob sync` n'est plus perdue. Elle est écrite dans
+  `/data/sync.log` (terminal de l'app : `tail -f /data/sync.log`), avec
+  réinitialisation du journal à chaque démarrage du conteneur. Sans cela, un
+  échec de synchronisation était invisible et indiagnosticable.
+
   0.1.4 : l'emplacement du vault devient réglable depuis Réglages de l'app →
   Stockage (« Dossier du vault Obsidian »). umbrelOS monte le dossier choisi
   dans Fichiers sur /data/vault. Laisser vide pour garder le stockage interne
