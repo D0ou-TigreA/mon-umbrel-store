@@ -2,9 +2,23 @@ manifestVersion: 2.0
 id: doud-ems-obsidian-headless
 storage:
   dataRoot: data
+# Emplacement du vault réglable depuis Réglages de l'app → Stockage.
+# umbrelOS monte le dossier choisi dans Fichiers sur /data/vault, à la place
+# de l'emplacement par défaut (app-data/…/data/vault). Le slot est optionnel :
+# sans choix, l'app garde son stockage interne.
+folderAccess:
+  - id: vault
+    name: Dossier du vault Obsidian
+    note: >-
+      Dossier où les notes synchronisées sont écrites. Choisissez-le dans
+      Fichiers ; il doit être vide à la première sélection (le contenu sera
+      re-téléchargé depuis le vault distant).
+    mounts:
+      - service: app
+        targetPath: /data/vault
 category: productivity
 name: Obsidian Headless
-version: "0.1.3"
+version: "0.1.4"
 tagline: Client de synchronisation Obsidian 100 % headless, sans UI
 icon: https://raw.githubusercontent.com/D0ou-TigreA/mon-umbrel-store/master/doud-ems-obsidian-headless/icon.png
 description: >-
@@ -36,6 +50,11 @@ description: >-
   Le service Obsidian Sync est un produit payant d'Obsidian : ce paquet ne
   le remplace pas et ne l'inclut pas.
 releaseNotes: >-
+  0.1.4 : l'emplacement du vault devient réglable depuis Réglages de l'app →
+  Stockage (« Dossier du vault Obsidian »). umbrelOS monte le dossier choisi
+  dans Fichiers sur /data/vault. Laisser vide pour garder le stockage interne
+  de l'app.
+
   0.1.3 : la synchronisation automatique précise désormais le vault
   (`cd /data/vault && ob sync --continuous --path /data/vault`). Sans cela,
   `ob sync` était lancé sans chemin et ne trouvait aucun vault configuré.
