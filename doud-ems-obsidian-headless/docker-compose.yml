@@ -34,6 +34,26 @@ services:
     # commit dans le store (voir README.md § Publication).
     image: ghcr.io/d0ou-tigrea/obsidian-headless:0.1.0@sha256:bb8bb27bdec7c91b46da49d34b1f18c5ceed4c1d9d7d08054e50f26d3ff05b3a
     restart: unless-stopped
+    # Le client `ob` ne peut pas tourner avant `ob login` (aucun jeton) et sort
+    # immédiatement dans ce cas : avec `restart: unless-stopped` cela produisait
+    # un conteneur en boucle, donc un terminal inutilisable
+    # (« container ... is not running »). On garde donc le conteneur vivant et on
+    # ne lance la synchronisation que lorsque le jeton existe, avec une reprise
+    # automatique si `ob` s'arrête.
+    command:
+      - sh
+      - -c
+      - |
+        mkdir -p /data/vault
+        echo "En attente de la configuration : lancez 'ob login' puis 'ob sync-setup' dans le terminal de l'app."
+        while true; do
+          if [ ! -f /data/config/obsidian-headless/auth_token ]; then
+            echo "[$$(date -u +%H:%M:%S)] pas de jeton (ob login attendu) — nouvelle vérification dans 10 s"
+          else
+            ob sync --continuous || echo "[$$(date -u +%H:%M:%S)] ob sync s'est arrêté (code $$?), nouvelle tentative dans 10 s"
+          fi
+          sleep 10
+        done
     depends_on:
       init:
         condition: service_completed_successfully
