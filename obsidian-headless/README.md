@@ -12,7 +12,7 @@ Client de synchronisation [obsidian-headless](https://www.npmjs.com/package/obsi
 2. Le conteneur démarre `ob sync --continuous`, qui échoue tant qu'aucun jeton n'existe — c'est normal.
 3. Ouvrez le **terminal de l'app** (Apps → Obsidian Headless → terminal).
 4. Lancez `ob login` → email, mot de passe, code 2FA si votre compte en a un. Le jeton est écrit dans `/data/config/obsidian-headless/auth_token` (0600), sur le volume persistant.
-5. Lancez `ob sync-setup` → choisissez le vault distant et le mot de passe de chiffrement de bout en bout du vault.
+5. Lancez `ob sync-setup` → choisissez le vault distant et le mot de passe de chiffrement de bout en bout du vault. **Quand `ob` demande le dossier local, répondez `/data/vault`** : c'est le seul emplacement persistant et inscriptible (l'utilisateur du conteneur est l'UID 1000, la racine `/` ne l'est pas). Créez-le d'abord si besoin : `mkdir -p /data/vault`.
 6. Redémarrez l'app (ou attendez le prochain redémarrage automatique) : `ob sync --continuous` tourne et synchronise en continu.
 
 Si le jeton est révoqué (mot de passe changé, révocation côté Obsidian), refaites l'étape 4.
