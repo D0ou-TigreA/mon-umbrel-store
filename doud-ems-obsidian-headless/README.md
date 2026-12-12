@@ -27,10 +27,10 @@ umbrelOS exige un port dans le manifeste. Celui-ci (4582) est **fictif** : rien 
 
 ## Publication (fait par le mainteneur du store, pas ici)
 
-1. La CI (`.github/workflows/obsidian-headless.yml`) construit l'image sur tag `obsidian-headless-v*` ou push sur `master` touchant `obsidian-headless/**`, pour `linux/amd64` et `linux/arm64`, et pousse `ghcr.io/d0ou-tigrea/obsidian-headless:<version>` + `latest` et un digest.
+1. La CI (`.github/workflows/obsidian-headless.yml`) construit l'image sur tag `obsidian-headless-v*` ou push sur `master` touchant `doud-ems-obsidian-headless/**`, pour `linux/amd64` et `linux/arm64`, et pousse `ghcr.io/d0ou-tigrea/obsidian-headless:<version>` + `latest` et un digest.
 2. Reporter le digest publié dans `docker-compose.yml` (`image: ghcr.io/d0ou-tigrea/obsidian-headless:0.1.0@sha256:…`).
 3. Ajouter une `icon.png` (placeholder accepté ? non — fournir une icône réelle avant publication).
-4. Commit dans `D0ou-TigreA/mon-umbrel-store` sous `obsidian-headless/`.
+4. Commit dans `D0ou-TigreA/mon-umbrel-store` sous `doud-ems-obsidian-headless/`.
 
 ## Limites connues
 

@@ -1,13 +1,13 @@
 # Build & push de l'image Obsidian Headless sur ghcr.io.
 # Se déclenche sur les tags obsidian-headless-v* et sur push master touchant
-# le dossier obsidian-headless/.
+# le dossier doud-ems-obsidian-headless/.
 name: obsidian-headless
 
 on:
   push:
     branches: [master, main]
     paths:
-      - 'obsidian-headless/**'
+      - 'doud-ems-obsidian-headless/**'
       - '.github/workflows/obsidian-headless.yml'
     tags:
       - 'obsidian-headless-v*'
@@ -47,7 +47,7 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: obsidian-headless
-          file: obsidian-headless/Dockerfile
+          file: doud-ems-obsidian-headless/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}

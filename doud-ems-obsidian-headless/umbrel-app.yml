@@ -6,7 +6,7 @@ category: productivity
 name: Obsidian Headless
 version: "0.1.0"
 tagline: Client de synchronisation Obsidian 100 % headless, sans UI
-icon: https://raw.githubusercontent.com/D0ou-TigreA/mon-umbrel-store/master/obsidian-headless/icon.png
+icon: https://raw.githubusercontent.com/D0ou-TigreA/mon-umbrel-store/master/doud-ems-obsidian-headless/icon.png
 description: >-
   Obsidian Headless sync client; no UI; configure via app terminal
   (ob login).
