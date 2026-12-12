@@ -1,0 +1,54 @@
+manifestVersion: 2.0
+id: doud-ems-obsidian-headless
+storage:
+  dataRoot: data
+category: productivity
+name: Obsidian Headless
+version: "0.1.0"
+tagline: Client de synchronisation Obsidian 100 % headless, sans UI
+icon: https://raw.githubusercontent.com/D0ou-TigreA/mon-umbrel-store/master/obsidian-headless/icon.png
+description: >-
+  Obsidian Headless sync client; no UI; configure via app terminal
+  (ob login).
+
+
+  Ce paquet fait tourner `ob sync --continuous` (obsidian-headless 0.0.14)
+  en arrière-plan : il synchronise vos vaults Obsidian avec le service
+  Obsidian Sync. Il n'y a AUCUNE interface web ni application frontend ;
+  le port déclaré par le manifeste est fictif (contrainte umbrelOS) et ne
+  sert à rien.
+
+
+  Premier lancement : ouvrez le terminal de l'app, lancez `ob login`
+  (email, mot de passe, code 2FA éventuel), puis `ob sync-setup` pour
+  choisir le vault distant et le mot de passe de chiffrement de bout en
+  bout. Le jeton est écrit dans le volume de l'app
+  (/data/config/obsidian-headless/auth_token, mode 0600) et survit aux
+  redémarrages. Voir README.md.
+
+
+  Aucun identifiant n'est embarqué dans l'image ni dans ce manifeste.
+  Si le jeton est révoqué (changement de mot de passe, révocation ailleurs),
+  refaites `ob login` dans le terminal de l'app.
+
+
+  Paquet communautaire non officiel, sans lien avec Obsidian / Dynalist.
+  Le service Obsidian Sync est un produit payant d'Obsidian : ce paquet ne
+  le remplace pas et ne l'inclut pas.
+releaseNotes: >-
+  Première publication : Obsidian Headless 0.1.0 (obsidian-headless 0.0.14,
+  Node 22). Image épinglée par digest, construite par la CI du dépôt sur
+  ghcr.io pour linux/amd64 et linux/arm64.
+developer: Edouard Miels
+website: https://obsidian.md
+dependencies: []
+repo: https://github.com/D0ou-TigreA/mon-umbrel-store
+support: https://github.com/D0ou-TigreA/mon-umbrel-store/issues
+port: 4582
+requiresHttps: false
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: Edouard Miels
+submission: https://github.com/D0ou-TigreA/mon-umbrel-store

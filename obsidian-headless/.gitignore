@@ -1,0 +1,8 @@
+# Aucun secret, aucun artefact local
+.env
+*.local
+node_modules/
+.DS_Store
+# Données runtime (au cas où quelqu'un lance le conteneur localement)
+data/
+*.log
