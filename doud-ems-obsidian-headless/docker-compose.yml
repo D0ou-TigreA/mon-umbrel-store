@@ -1,32 +1,21 @@
 # Obsidian Headless — paquet umbrelOS 2.0 pour le community App Store
 # « Mon Store Umbrel_EMS » (id de store : doud-ems).
 #
+# Architecture volontairement minimale : UN SEUL service, comme maple-proxy.
 # Règles tenues par ce fichier :
-#   - images épinglées (tag + digest) ;
+#   - image épinglée (tag + digest) ;
 #   - AUCUN secret en clair ; aucun identifiant Obsidian n'est requis au
 #     démarrage (le login se fait une fois via le terminal de l'app) ;
 #   - tous les volumes sous ${APP_DATA_DIR} ;
-#   - app SANS frontend : le port du manifeste (4582) est fictif — rien
-#     n'écoute dedans ; c'est la solution déjà utilisée pour maple-proxy.
-#     umbrelOS exige un port pour router l'app ; app_proxy pointe vers un
-#     port conteneur sans service, ce qui est volontaire.
+#   - PAS de service `init` ni de `app_proxy` : le terminal d'umbrelOS
+#     s'attachait au conteneur `init` (sorti immédiatement, restart: "no"),
+#     d'où « container ... is not running » alors que l'app tournait. Le
+#     conteneur tourne en root, donc aucun chown préalable n'est nécessaire.
+#   - le port 4582 du manifeste reste fictif : rien n'écoute dedans, c'est la
+#     solution déjà utilisée par maple-proxy (tuile « Ouvrir » inopérante,
+#     cosmétique).
 
 services:
-  app_proxy:
-    environment:
-      APP_HOST: doud-ems-obsidian-headless_app_1
-      APP_PORT: 4582
-
-  # Aligne le dossier de données sur uid/gid 1000 avant le démarrage du
-  # client sync (pattern identique au paquet Hindsight).
-  init:
-    image: alpine:3.19
-    user: "0:0"
-    command: sh -c "mkdir -p /data && chown -R 1000:1000 /data"
-    restart: "no"
-    volumes:
-      - ${APP_DATA_DIR}/data:/data
-
   app:
     # Image construite par la CI GitHub Actions de ce dépôt
     # (.github/workflows/obsidian-headless.yml), poussée sur ghcr.io.
@@ -34,18 +23,19 @@ services:
     # commit dans le store (voir README.md § Publication).
     image: ghcr.io/d0ou-tigrea/obsidian-headless:0.1.0@sha256:bb8bb27bdec7c91b46da49d34b1f18c5ceed4c1d9d7d08054e50f26d3ff05b3a
     restart: unless-stopped
+    # root : évite tout problème de droits sur ${APP_DATA_DIR}/data et rend
+    # inutile le service `init` (cause du terminal inutilisable en 0.1.0/0.1.1).
+    user: "0:0"
     # Le client `ob` ne peut pas tourner avant `ob login` (aucun jeton) et sort
-    # immédiatement dans ce cas : avec `restart: unless-stopped` cela produisait
-    # un conteneur en boucle, donc un terminal inutilisable
-    # (« container ... is not running »). On garde donc le conteneur vivant et on
-    # ne lance la synchronisation que lorsque le jeton existe, avec une reprise
+    # immédiatement dans ce cas. On garde donc le conteneur vivant et on ne
+    # lance la synchronisation que lorsque le jeton existe, avec reprise
     # automatique si `ob` s'arrête.
     command:
       - sh
       - -c
       - |
         mkdir -p /data/vault
-        echo "En attente de la configuration : lancez 'ob login' puis 'ob sync-setup' dans le terminal de l'app."
+        echo "Obsidian Headless prêt. Lancez 'ob login' puis 'ob sync-setup' dans ce terminal (dossier local : /data/vault)."
         while true; do
           if [ ! -f /data/config/obsidian-headless/auth_token ]; then
             echo "[$$(date -u +%H:%M:%S)] pas de jeton (ob login attendu) — nouvelle vérification dans 10 s"
@@ -54,9 +44,6 @@ services:
           fi
           sleep 10
         done
-    depends_on:
-      init:
-        condition: service_completed_successfully
     environment:
       # Le token et la config vivent dans /data/config/obsidian-headless/
       # (auth_token en 0600) — persistent sur le volume app.

@@ -23,7 +23,7 @@ Aucun identifiant, aucun jeton, aucun mot de passe. Tout vit dans le volume `dat
 
 ## Port fictif
 
-umbrelOS exige un port dans le manifeste. Celui-ci (4582) est **fictif** : rien n'écoute dedans, `app_proxy` pointe vers un port conteneur sans service. Même solution que maple-proxy. N'ouvrez pas 4582 sur votre reverse proxy.
+umbrelOS exige un port dans le manifeste. Celui-ci (4582) est **fictif** : rien n'écoute dedans et aucun `app_proxy` ne le route. Même solution que maple-proxy. N'ouvrez pas 4582 sur votre reverse proxy.
 
 ## Publication (fait par le mainteneur du store, pas ici)
 
