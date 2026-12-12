@@ -32,7 +32,7 @@ services:
     # (.github/workflows/obsidian-headless.yml), poussée sur ghcr.io.
     # Le digest DOIT être remplacé par le digest réel publié par la CI avant
     # commit dans le store (voir README.md § Publication).
-    image: ghcr.io/d0ou-tigrea/obsidian-headless:0.1.0
+    image: ghcr.io/d0ou-tigrea/obsidian-headless:0.1.0@sha256:bb8bb27bdec7c91b46da49d34b1f18c5ceed4c1d9d7d08054e50f26d3ff05b3a
     restart: unless-stopped
     depends_on:
       init:
