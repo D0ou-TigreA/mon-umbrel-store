@@ -40,7 +40,7 @@ services:
           if [ ! -f /data/config/obsidian-headless/auth_token ]; then
             echo "[$$(date -u +%H:%M:%S)] pas de jeton (ob login attendu) — nouvelle vérification dans 10 s"
           else
-            ob sync --continuous || echo "[$$(date -u +%H:%M:%S)] ob sync s'est arrêté (code $$?), nouvelle tentative dans 10 s"
+            cd /data/vault && ob sync --continuous --path /data/vault || echo "[$$(date -u +%H:%M:%S)] ob sync s'est arrêté (code $$?), nouvelle tentative dans 10 s"
           fi
           sleep 10
         done

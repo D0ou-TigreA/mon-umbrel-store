@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: productivity
 name: Obsidian Headless
-version: "0.1.2"
+version: "0.1.3"
 tagline: Client de synchronisation Obsidian 100 % headless, sans UI
 icon: https://raw.githubusercontent.com/D0ou-TigreA/mon-umbrel-store/master/doud-ems-obsidian-headless/icon.png
 description: >-
@@ -36,6 +36,10 @@ description: >-
   Le service Obsidian Sync est un produit payant d'Obsidian : ce paquet ne
   le remplace pas et ne l'inclut pas.
 releaseNotes: >-
+  0.1.3 : la synchronisation automatique précise désormais le vault
+  (`cd /data/vault && ob sync --continuous --path /data/vault`). Sans cela,
+  `ob sync` était lancé sans chemin et ne trouvait aucun vault configuré.
+
   0.1.2 : un seul service (plus de service `init` ni de `app_proxy`). Le terminal
   s'attachait au conteneur `init`, sorti immédiatement, ce qui affichait
   « container ... is not running » alors que le client tournait. Le conteneur
