@@ -63,6 +63,16 @@ services:
           if [ ! -f /data/config/obsidian-headless/auth_token ]; then
             echo "[$$(date -u +%H:%M:%S)] pas de jeton (ob login attendu) — nouvelle vérification dans 10 s" >> /data/sync.log
           else
+            # Garde-fou : jamais de mode bidirectionnel sur un vault vide ou
+            # sans index de synchronisation (sinon des suppressions peuvent
+            # être propagées au serveur). Idempotent, à chaque tour de boucle.
+            nfiles=$$(find /data/vault -type f 2>/dev/null | wc -l)
+            idx=$$(find /data/config/obsidian-headless/sync -name state.db -type f 2>/dev/null | head -n 1)
+            if [ "$$nfiles" -eq 0 ] || [ -z "$$idx" ]; then
+              ob sync-config --path /data/vault --mode pull-only >> /data/sync.log 2>&1 \
+                && echo "[$$(date -u +%H:%M:%S)] GARDE-FOU : vault vide ou index absent -> mode pull-only forcé (aucune suppression ne peut être propagée)" >> /data/sync.log \
+                || echo "[$$(date -u +%H:%M:%S)] GARDE-FOU : échec de 'ob sync-config --mode pull-only' (voir ci-dessus)" >> /data/sync.log
+            fi
             cd /data/vault && ob sync --continuous --path /data/vault >> /data/sync.log 2>&1 || echo "[$$(date -u +%H:%M:%S)] ob sync s'est arrêté (code $$?), nouvelle tentative dans 10 s" >> /data/sync.log
           fi
           sleep 10
