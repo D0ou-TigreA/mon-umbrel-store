@@ -18,7 +18,7 @@ folderAccess:
         targetPath: /data/vault
 category: productivity
 name: Obsidian Headless
-version: "0.1.5"
+version: "0.1.6"
 tagline: Client de synchronisation Obsidian 100 % headless, sans UI
 icon: https://raw.githubusercontent.com/D0ou-TigreA/mon-umbrel-store/master/doud-ems-obsidian-headless/icon.png
 description: >-
@@ -50,6 +50,11 @@ description: >-
   Le service Obsidian Sync est un produit payant d'Obsidian : ce paquet ne
   le remplace pas et ne l'inclut pas.
 releaseNotes: >-
+  0.1.6 : le journal `/data/sync.log` est plafonné. Au démarrage, un journal
+  de plus de 5 Mo est renommé en `sync.log.1` au lieu d'être tronqué ; à chaque
+  tour de la boucle, un journal de plus de 5 Mo est ramené à son dernier 1 Mo.
+  Une boucle d'erreur répétée ne peut donc plus remplir le disque.
+
   0.1.5 : la sortie de `ob sync` n'est plus perdue. Elle est écrite dans
   `/data/sync.log` (terminal de l'app : `tail -f /data/sync.log`), avec
   réinitialisation du journal à chaque démarrage du conteneur. Sans cela, un

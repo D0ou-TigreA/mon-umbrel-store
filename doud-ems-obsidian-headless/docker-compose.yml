@@ -35,9 +35,27 @@ services:
       - -c
       - |
         mkdir -p /data/vault
-        : > /data/sync.log
+        # Garde-fou de taille : le journal ne dépasse jamais ~5 Mo.
+        # - au démarrage : rotation si le précédent est déjà gros, sinon remise à zéro ;
+        # - à chaque tour : si le journal dépasse 5 Mo, on n'en garde que la fin
+        #   (1 Mo), ce qui borne aussi les boucles d'erreur répétées.
+        cap_log() {
+          f=/data/sync.log
+          [ -f "$$f" ] || return 0
+          sz=$$(wc -c < "$$f" 2>/dev/null || echo 0)
+          if [ "$$sz" -gt 5242880 ]; then
+            if [ "$$1" = "start" ]; then mv -f "$$f" "$$f.1"
+            else tail -c 1048576 "$$f" > "$$f.tmp" && mv -f "$$f.tmp" "$$f"; fi
+          fi
+        }
+        if [ -f /data/sync.log ] && [ "$$(wc -c < /data/sync.log 2>/dev/null || echo 0)" -gt 5242880 ]; then
+          mv -f /data/sync.log /data/sync.log.1
+        else
+          : > /data/sync.log
+        fi
         echo "Obsidian Headless prêt. Lancez 'ob login' puis 'ob sync-setup' dans ce terminal (dossier local : /data/vault)." | tee -a /data/sync.log
         while true; do
+          cap_log run
           if [ ! -f /data/config/obsidian-headless/auth_token ]; then
             echo "[$$(date -u +%H:%M:%S)] pas de jeton (ob login attendu) — nouvelle vérification dans 10 s" >> /data/sync.log
           else
