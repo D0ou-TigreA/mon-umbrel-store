@@ -18,7 +18,7 @@ folderAccess:
         targetPath: /data/vault
 category: productivity
 name: Obsidian Headless
-version: "0.1.6"
+version: "0.1.7"
 tagline: Client de synchronisation Obsidian 100 % headless, sans UI
 icon: https://raw.githubusercontent.com/D0ou-TigreA/mon-umbrel-store/master/doud-ems-obsidian-headless/icon.png
 description: >-
@@ -50,6 +50,11 @@ description: >-
   Le service Obsidian Sync est un produit payant d'Obsidian : ce paquet ne
   le remplace pas et ne l'inclut pas.
 releaseNotes: >-
+  0.1.7 : le contenu de `/data/sync.log` est aussi recopié dans la sortie du
+  conteneur (miroir `tail -F`). Les logs Docker — donc l'outil de lecture de
+  logs d'un agent administrateur — voient désormais la même chose que le
+  fichier, sans avoir besoin d'un shell dans le conteneur.
+
   0.1.6 : le journal `/data/sync.log` est plafonné. Au démarrage, un journal
   de plus de 5 Mo est renommé en `sync.log.1` au lieu d'être tronqué ; à chaque
   tour de la boucle, un journal de plus de 5 Mo est ramené à son dernier 1 Mo.

@@ -54,6 +54,10 @@ services:
           : > /data/sync.log
         fi
         echo "Obsidian Headless prêt. Lancez 'ob login' puis 'ob sync-setup' dans ce terminal (dossier local : /data/vault)." | tee -a /data/sync.log
+        # Miroir du journal vers la sortie du conteneur : les logs Docker
+        # (donc l'outil get_app_logs d'umbra) voient ainsi exactement le même
+        # contenu que /data/sync.log. `tail -F` suit aussi les rotations.
+        tail -n +1 -F /data/sync.log 2>/dev/null &
         while true; do
           cap_log run
           if [ ! -f /data/config/obsidian-headless/auth_token ]; then
