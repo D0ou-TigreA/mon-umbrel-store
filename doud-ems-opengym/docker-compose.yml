@@ -14,7 +14,7 @@ services:
   api:
     # Digest du manifeste amd64/linux de l'index multi-arch : cette image ne se
     # résout pas sur arm64 (Raspberry Pi). Choix assumé, la machine est x86_64.
-    image: ghcr.io/duartesantos8/opengym-api:1.4.6@sha256:93ea03692500a5c0f91495423e2076ed313666307ef4cb47f4545d9b9ccf4121
+    image: ghcr.io/duartesantos8/opengym-api:1.4.7@sha256:3a87b6fa506e9e9c3dc0b450851245168bd4bccfdafc53753f08509d06d85ad7
     user: "1000:1000"
     restart: on-failure
     environment:
@@ -42,7 +42,7 @@ services:
 
   web:
     # Digest du manifeste amd64/linux de l'index multi-arch (pas de support arm64 ici).
-    image: ghcr.io/duartesantos8/opengym-web:1.4.6@sha256:6651da627e6f1b1f8f120427fe3ba2e0d46dff7bbe24069a983751a3c33a0974
+    image: ghcr.io/duartesantos8/opengym-web:1.4.7@sha256:0f62b4fc6905c853a1300dbf7420a062be7b45084d90a13c94c42acf2cd55aac
     restart: on-failure
     depends_on:
       - api
