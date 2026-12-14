@@ -27,7 +27,7 @@ environment:
     note: "Analyse des photos de repas par IA. none = désactivée (aucune photo envoyée). ollama = serveur Ollama à configurer, openai-compatible = endpoint compatible OpenAI. Laisser none si tu n'as pas de fournisseur."
 category: health
 name: openNutrition
-version: "0.3.2"
+version: "0.3.3"
 tagline: Journal nutritionnel auto-hébergé, sans pub ni abonnement
 icon: https://raw.githubusercontent.com/D0ou-TigreA/mon-umbrel-store/master/doud-ems-opennutrition/icon.png
 description: >-
@@ -67,54 +67,59 @@ description: >-
   AGPL-3.0-or-later ; le nom et le logo openNutrition restent ceux du projet
   amont.
 releaseNotes: >-
-  ## openNutrition 0.3.2 (release amont du 8 décembre 2026)
+  ## openNutrition 0.3.3 (release amont du 13 décembre 2026)
 
   Notes de l'éditeur reformulées en français et filtrées sur ce qui se voit
-  depuis un serveur auto-hébergé (le reste de la release concerne les apps
-  Android/iPhone). Source : release GitHub `v0.3.2`.
+  depuis un serveur auto-hébergé (beaucoup d'éléments concernent les apps
+  Android/iPhone). Source : release GitHub `v0.3.3`.
 
 
   Nouveau côté serveur / web :
 
-  - plan de repas cochable : associer ses repas enregistrés à des jours de la
-    semaine ; chaque jour, ils attendent dans le repas du jour et un tap les
-    journalise ;
-  - recherche Open Food Facts par pays (Réglages → Général), avec proposition
-    « Search in <pays> » à côté de « Search everywhere » ;
-  - créer une recette à partir d'un repas (menu ··· du repas) : ses aliments
-    deviennent les ingrédients de la recette ;
-  - l'écran Stats est réorganisable : masquer les cartes inutiles et les
-    réordonner (Réglages → Apparence & Aujourd'hui) ;
-  - « Most often » dans Récents : les aliments les plus journalisés sur
-    90 jours avec leur nombre d'occurrences ;
-  - copier sa journée en texte (bas de l'écran Today) pour la coller dans un
-    chat IA, et « Describe your meal » relit une réponse collée (lignes, JSON
-    ou CSV) ;
-  - les imports créent des aliments réutilisables quand une ligne porte un
-    poids ;
-  - import d'une table d'aliments CSV personnelle (`npm run import:csv`, voir
-    docs/data-sources.md), licence affichée sur la page about ;
-  - chinois simplifié et chinois traditionnel (recherche comprise) ;
-  - un aliment aux valeurs incomplètes peut être copié puis complété comme
-    aliment personnel (la copie garde le code-barres) ;
-  - les admins serveur peuvent importer la base taïwanaise TFDA
-    (`npm run import:tfda`) ;
-  - corrigé : le lien openGym fonctionne quand openGym tourne sur son propre
-    sous-domaine, sans OPENGYM_URL ;
-  - la recherche « Describe your meal » et l'analyse de photos préfèrent un
-    aliment personnel, même nommé dans votre langue.
+  - visite guidée courte, proposée une seule fois après la configuration :
+    12 étapes sur les vrais écrans, plus trois tutoriels (premier repas,
+    recette, compléments) ; rien n'est journalisé par la visite ;
+  - Today : le bouton « training/rest » permet d'échanger le jour ; écran
+    plus compact, objectifs à côté des anneaux, suppléments repliés sur une
+    ligne, tuiles de nutriments personnalisables (Réglages, Apparence & Today) ;
+  - « Add food » affiche le restant de la journée (kcal, protéines, glucides,
+    lipides) sous le repas et la date ;
+  - dupliquer une recette (depuis la recette ou la liste Recettes) ;
+  - répéter en un tap une ligne d'historique de compléments ;
+  - les jetons personnels peuvent lire ce que vous choisissez : totaux
+    journaliers, coach view (aliments, notes, mensurations, check-ins), ou
+    les deux ; l'API de résumé expose les fibres par jour et la cible fibres ;
+  - cibles de départ : le rythme est un pourcentage du poids corporel par
+    semaine, les facteurs d'activité revus à la baisse, gras à 0,8 g/kg et
+    protéines à 2 g/kg en prise de masse ;
+  - Stats s'ouvre sur poids + tendance puis apport moyen ;
+  - chargement allégé : JavaScript découpé par langue, Today ne demande
+    chaque donnée qu'une seule fois.
 
 
-  Migrations : 0019 et 0021 (clés de recherche chinoises) et 0020 (les
-  entrées de journal se souviennent de leur repas enregistré) s'appliquent au
-  démarrage avec AUTO_MIGRATE=true, déjà posé par l'image.
+  Corrections notables côté serveur :
+
+  - 0.3.2 pouvait casser le journal (« column saved_meal_id does not exist »)
+    quand AUTO_MIGRATE était à false ; 0.3.3 recommande true (ce paquet le
+    pose déjà) ;
+  - l'arrêt du conteneur est propre et immédiat (base fermée d'abord,
+    code de sortie 0) ;
+  - l'import Open Food Facts conserve les valeurs quand du per-100 g coexiste
+    avec du per-serving, ne réécrase plus les nombres au réimport, et tolère
+    un caractère NUL ;
+  - cibles issues d'une date passée couvrent tous les jours jusqu'à
+    aujourd'hui ; jours libres comptés comme repos pour les cibles liées à
+    openGym ; recherche chinoise étendue aux caractères Han rares.
+
+
+  Migrations : drizzle AUTO_MIGRATE=true au démarrage (posé par ce paquet).
 
 
   Emballage de ce paquet :
 
   - compose inchangé hormis l'image : mêmes variables, volumes, secrets ;
     authentification du proxy Umbrel toujours désactivée (dette documentée) ;
-  - image amont épinglée tag 0.3.2 + digest linux/amd64 (voir le commentaire
+  - image amont épinglée tag 0.3.3 + digest linux/amd64 (voir le commentaire
     du compose : cette épingle ne se résout pas sur arm64).
 developer: Duarte Santos
 website: https://opennutrition.ch

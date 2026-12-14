@@ -88,14 +88,14 @@ services:
         max-file: "3"
 
   app:
-    # Image officielle de la release 0.3.2. Digest d'ARCHITECTURE linux/amd64
+    # Image officielle de la release 0.3.3. Digest d'ARCHITECTURE linux/amd64
     # (manifeste de la plateforme, pas l'index multi-arch) : mesuré le
-    # 9/12/2026 sur ghcr.io, résolu depuis l'index du tag 0.3.2.
+    # 14/12/2026 sur ghcr.io, résolu depuis l'index du tag 0.3.3.
     # Conséquence assumée : cette épingle ne se résout PAS sur arm64
     # (Raspberry Pi) — il faudrait le digest arm64
-    # sha256:357648e161bb7bef782762747b2d80081d8d31417bcda9eabff243fdcb46648c
+    # sha256:987642ea6502d95a09ed8921b1e6f2f6e5e33ab8cbb68588013912e05aa3a73a
     # ou l'index complet à la place.
-    image: ghcr.io/duartesantos8/opennutrition:0.3.2@sha256:a04344f144b79856463004516335afd0070471586101fbedbcd0a25e475d426f
+    image: ghcr.io/duartesantos8/opennutrition:0.3.3@sha256:d5a45d2e2ef0344396f664b38b994c374a8d925af5c71a25dee52a6858f08a45
     # uid/gid 1000 = utilisateur `node` présent dans l'image (node:22-bookworm-slim)
     # et propriétaire standard des dossiers d'app Umbrel. Le processus node
     # reste donc non-root. L'image déclare elle-même USER app ; on force 1000
