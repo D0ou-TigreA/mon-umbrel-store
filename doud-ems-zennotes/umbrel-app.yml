@@ -4,7 +4,7 @@ name: ZenNotes
 tagline: Keyboard-first Markdown notes with Vim motions
 icon: https://github.com/ZenNotes/zennotes/blob/main/apps/desktop/build/icon.png?raw=true
 category: Productivity
-version: "2.98.0"
+version: "2.99.0"
 port: 7878
 description: >-
   ZenNotes is a keyboard-first, Markdown-first notes app.
@@ -36,6 +36,30 @@ support: https://github.com/ZenNotes/zennotes/issues
 gallery:
   - https://zennotes.org/images/app.png
 releaseNotes: >-
+  ## v2.99.0 (14 décembre 2026)
+  Notes reprises de la release amont `znserver v2.99.0`.
+
+  - Serveur : `/mcp` sert désormais les bases (databases). Sept nouveaux
+    outils MCP depuis zn (tui) v0.22.0 : `list_databases`, `describe_database`,
+    `list_records` et `read_record` en lecture, `create_record`, `update_record`
+    et `delete_record` en écriture — chaque valeur contrôlée selon le type du
+    champ. Les outils suivent la portée du jeton : un jeton en lecture seule ne
+    voit que les quatre outils de lecture, et une base hors des dossiers
+    autorisés n'apparaît pas.
+  - Serveur : dépendances Go mises à jour avec le bump tui ; le `vendorHash`
+    Nix est `sha256-pIr8AW9lkDE92VlGzMhTdOT+7/dYYxFBbq6/knmsmgY=`.
+  - Client web : le paquet embarqué passe de 2.98.0 à 2.99.0 (paquet
+    `web-2.99.0-web.hf14692940eca3d54`, construit depuis ZenNotes/zennotes
+    `947c66dd`).
+  - Client web : les replis (folds) restent repliés. Un titre ou un élément de
+    liste replié en mode Édition reste replié après changement de note ou
+    rechargement, et revient replié à la prochaine ouverture dans ce navigateur.
+  - Client web : les graphiques de fonctions utilisent math-codegen 0.4.4
+    corrigé (GHSA-p6x5-p4xf-cc4r) : une chaîne dans une formule
+    `function-plot` ne peut plus atteindre les internes JavaScript.
+  - Client web : un snippet Java simple est de nouveau reconnu comme Java,
+    avec ses couleurs.
+
   ## v2.98.0 (7 décembre 2026)
   Notes reprises de la release amont `znserver v2.98.0`. Aucun changement de
   code serveur : cette version met à jour l'application navigateur embarquée.
