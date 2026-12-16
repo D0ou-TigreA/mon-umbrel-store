@@ -4,7 +4,7 @@ name: ZenNotes
 tagline: Keyboard-first Markdown notes with Vim motions
 icon: https://github.com/ZenNotes/zennotes/blob/main/apps/desktop/build/icon.png?raw=true
 category: Productivity
-version: "2.99.0"
+version: "2.100.0"
 port: 7878
 description: >-
   ZenNotes is a keyboard-first, Markdown-first notes app.
@@ -36,6 +36,20 @@ support: https://github.com/ZenNotes/zennotes/issues
 gallery:
   - https://zennotes.org/images/app.png
 releaseNotes: >-
+  ## v2.100.0 (15 décembre 2026)
+  Notes reprises de la release amont `znserver v2.100.0`.
+
+  - Serveur : les alias de notes et les liens Markdown remontent dans
+    l'index des notes. La recherche par alias fonctionne quand la note vit
+    sur le serveur ; Connections peut trouver les liens Markdown entrants
+    sans télécharger chaque note au préalable.
+  - Serveur : le premier listage reconstruit le cache de métadonnées.
+    Cache distinct de la version de l'application desktop. Les notes
+    restent des fichiers texte simples.
+  - Client web : le paquet embarqué passe à 2.100.0. Il charge les mentions
+    par lots, ce qui permet de changer de note pendant que Connections
+    cherche encore.
+
   ## v2.99.0 (14 décembre 2026)
   Notes reprises de la release amont `znserver v2.99.0`.
 
