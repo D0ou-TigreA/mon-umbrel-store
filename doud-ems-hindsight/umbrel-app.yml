@@ -15,10 +15,10 @@ category: ai
 
 name: Hindsight
 
-# Version = version de release upstream (v1.3.2, 10/12/2026) et version du tag
+# Version = version de release upstream (v1.3.3, 18/12/2026) et version du tag
 # d'image. Jamais « latest » : umbrelOS s'en sert pour détecter les mises à
 # jour, et « latest » rend l'installation non reproductible.
-version: "1.3.2"
+version: "1.3.3"
 
 tagline: Mémoire long terme pour agents IA — API, Control Plane et MCP
 
@@ -48,22 +48,23 @@ description: >-
   L'API est protégée par une clé dérivée de l'installation ; la commande pour la
   lire est dans le README du dépôt.
 
-# Notes extraites de la liste de PR générée par upstream pour v1.3.2 (corps de
-# la release GitHub, relevé le 11/12/2026), filtrées sur ce qui se voit depuis
+# Notes extraites de la liste de PR générée par upstream pour v1.3.3 (corps de
+# la release GitHub, relevé le 19/12/2026), filtrées sur ce qui se voit depuis
 # un serveur auto-hébergé. Ce n'est pas un changelog rédigé par upstream :
 # seuls les titres de PR sont publics (aucune note de version rédigée à la main).
 releaseNotes: >-
-  ## v1.3.2 (10 décembre 2026)
+  ## v1.3.3 (18 décembre 2026)
 
-  Aucune note de migration visible dans les titres de PR publics ; la v1.3.1 avait déjà changé le moteur de base (pg0 0.18.1 / PostgreSQL 18.7). Sauvegardez le dossier de données avant de mettre à jour.
+  Note : une migration est présente dans cette release (archive → documents en cascade dans chaque schéma de tenant). Upstream n'annonce pas de procédure manuelle ; la migration s'applique au démarrage. Sauvegardez le dossier de données avant de mettre à jour.
 
-  - Mental models : recherche hybride sur les mental models ; nouvel outil MCP `search_mental_models` ; correction du rafraîchissement d'une page vidée avec `response_schema` et du rafraîchissement delta.
-  - Retain : un append conserve les chunks stockés et ne re-découpe que le dernier ; un deadlock réessaie sans repayer l'extraction ; chaque fait extrait nomme l'auteur.
-  - Recall / recherche : la proximité temporelle est scorée par distance à la fenêtre demandée ; plafond du contexte de chaque mémoire avant reranking ; une requête sans mot ne plante plus ; la liste des documents accepte `tag_groups`.
-  - Consolidation : dédup sous schéma strict ; « stated after » = dit plus tard ; fusion des entités nommées deux fois ; budget de verdict réduit aux champs utiles.
-  - Admin / Control Plane : backup et restore streamés (plus de table entière en mémoire) ; directives sous Reflect, onglet Operations ; exports via l'API sur S3/GCS/Azure ; timeline par date mentionnée.
-  - API : récupération de plusieurs memory units par ID en une requête ; annulation de recherche page/mental-model à la déconnexion du client.
-  - LLM : appels images à l'API native Ollama ; le prompt caché de reflect est conservé sur les providers à schéma ; débordement de contexte Ollama traité comme tel.
+  - Retain : les append en file arrivent dans l'ordre d'arrivée ; les chunks d'une reprise après redémarrage ne sont pas re-commités ; un append rejoué n'ajoute pas son texte deux fois ; la taille de chunk est comparée au budget en tokens (pas en caractères).
+  - Recall / recherche : les recherches vchord/pgroonga/pg_search sont bornées sur les grosses tables ; les métacaractères % et _ sont traités comme du texte littéral ; planchers de score (min_scores) sur la recherche de pages et mental models.
+  - Consolidation : un fait plus ancien n'ajoute pas de note brute sous une mission ; un scope ne trouve et ne réécrit que ses propres observations ; les observations n'héritent que des sources incluses dans leur scope.
+  - MCP : dates de recall dans le fuseau de la banque, observation_scopes sur retain, nouvel outil update_document.
+  - API : nouvel endpoint d'invalidation en masse de mémoires ; verrouillage avant suppression de lien ; audit des routes de création/modification/suppression de pages.
+  - Control Plane : les pages se lisent comme un wiki (titres réels, diagrammes mermaid).
+  - LLM : chaque provider répare les petites fautes de JSON avant de réessayer ; cache Gemini épinglé sur v1beta ; connexion Azure OpenAI / Foundry via Microsoft Entra ID.
+  - Divers : sessions activées par défaut ; reranker OpenRouter et Alibaba DashScope (URL native, endpoint personnalisé, instruct) ; le traçage laisse un span par tentative avec son propre usage.
 
   Upstream ne publie que des titres de PR pour cette version : ce résumé est une reformulation fidèle de ces titres, pas une note officielle.
 
