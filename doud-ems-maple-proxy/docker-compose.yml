@@ -1,4 +1,4 @@
-# Maple Proxy 0.6.2 — paquet umbrelOS 2.0 pour le community App Store
+# Maple Proxy 0.6.3 — paquet umbrelOS 2.0 pour le community App Store
 # « Mon Store Umbrel_EMS » (id de store : doud-ems).
 #
 # Règles tenues par ce fichier :
@@ -31,15 +31,12 @@ services:
   # <app_id>_<service>_1, donc les autres apps joignent :
   #   http://doud-ems-maple-proxy_server_1:8080/v1
   server:
-    # Digest d'INDEX multi-arch du tag 0.6.2 (mesuré sur ghcr.io le 16/12/2026) :
-    #   index 0.6.2 = sha256:edbae2f79ac9cd050a85914353550a8683f6b4610cc7f6af1d57d3d678dcb5e0
-    #   linux/amd64 = sha256:41dc5aa1c2b8258d61c6558bd0e520930709c7cc3d5d3502154a2739b16cb823
-    #   linux/arm64 = sha256:7a52a75ab12bf08522f341adc5de1f39442984877a4ad79aa466a96ee94b37b3
-    # Épingler l'index (et non le manifeste d'une seule architecture) fait
-    # résoudre la même référence sur amd64 et arm64.
-    # Ne pas revenir à 0.4.x : cassé contre l'enclave actuelle (502
-    # « Encryption error: transport-v2 request is invalid »).
-    image: ghcr.io/mapleprivacylabs/maple-proxy:0.6.2@sha256:edbae2f79ac9cd050a85914353550a8683f6b4610cc7f6af1d57d3d678dcb5e0
+    # Digest linux/amd64 du tag 0.6.3 (mesuré sur ghcr.io le 20/12/2026) :
+    #   index 0.6.3 = OCI index multi-arch (non épinglé ici)
+    #   linux/amd64 = sha256:2fed9719efe0de7b300cbc2e70553fd924b2ac518c5869caa3df0be9b808616d
+    #   linux/arm64 = sha256:401596cf320b3e7ce46948d6cdc27835478faa4aa1df9e5e73cb2c4f35378254
+    # Épingler le manifeste amd64 : cette référence ne se résout PAS sur arm64.
+    image: ghcr.io/mapleprivacylabs/maple-proxy:0.6.3@sha256:2fed9719efe0de7b300cbc2e70553fd924b2ac518c5869caa3df0be9b808616d
     # Même uid/gid que `USER maple` dans l'image (lu dans /etc/passwd).
     user: "1001:1001"
     restart: unless-stopped
