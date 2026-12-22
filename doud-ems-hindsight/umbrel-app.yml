@@ -15,10 +15,10 @@ category: ai
 
 name: Hindsight
 
-# Version = version de release upstream (v1.3.3, 18/12/2026) et version du tag
+# Version = version de release upstream (v1.4.0, 21/12/2026) et version du tag
 # d'image. Jamais « latest » : umbrelOS s'en sert pour détecter les mises à
 # jour, et « latest » rend l'installation non reproductible.
-version: "1.3.3"
+version: "1.4.0"
 
 tagline: Mémoire long terme pour agents IA — API, Control Plane et MCP
 
@@ -48,23 +48,24 @@ description: >-
   L'API est protégée par une clé dérivée de l'installation ; la commande pour la
   lire est dans le README du dépôt.
 
-# Notes extraites de la liste de PR générée par upstream pour v1.3.3 (corps de
-# la release GitHub, relevé le 19/12/2026), filtrées sur ce qui se voit depuis
+# Notes extraites de la liste de PR générée par upstream pour v1.4.0 (corps de
+# la release GitHub, relevé le 22/12/2026), filtrées sur ce qui se voit depuis
 # un serveur auto-hébergé. Ce n'est pas un changelog rédigé par upstream :
 # seuls les titres de PR sont publics (aucune note de version rédigée à la main).
 releaseNotes: >-
-  ## v1.3.3 (18 décembre 2026)
+  ## v1.4.0 (21 décembre 2026)
 
-  Note : une migration est présente dans cette release (archive → documents en cascade dans chaque schéma de tenant). Upstream n'annonce pas de procédure manuelle ; la migration s'applique au démarrage. Sauvegardez le dossier de données avant de mettre à jour.
+  Note : un correctif de migration est inclus (view_of migration crée les tables KB mises en scène qu'un schéma ancien ne possède pas). Upstream n'annonce pas de procédure manuelle ; les migrations s'appliquent au démarrage. Sauvegardez le dossier de données avant de mettre à jour.
 
-  - Retain : les append en file arrivent dans l'ordre d'arrivée ; les chunks d'une reprise après redémarrage ne sont pas re-commités ; un append rejoué n'ajoute pas son texte deux fois ; la taille de chunk est comparée au budget en tokens (pas en caractères).
-  - Recall / recherche : les recherches vchord/pgroonga/pg_search sont bornées sur les grosses tables ; les métacaractères % et _ sont traités comme du texte littéral ; planchers de score (min_scores) sur la recherche de pages et mental models.
-  - Consolidation : un fait plus ancien n'ajoute pas de note brute sous une mission ; un scope ne trouve et ne réécrit que ses propres observations ; les observations n'héritent que des sources incluses dans leur scope.
-  - MCP : dates de recall dans le fuseau de la banque, observation_scopes sur retain, nouvel outil update_document.
-  - API : nouvel endpoint d'invalidation en masse de mémoires ; verrouillage avant suppression de lien ; audit des routes de création/modification/suppression de pages.
-  - Control Plane : les pages se lisent comme un wiki (titres réels, diagrammes mermaid).
-  - LLM : chaque provider répare les petites fautes de JSON avant de réessayer ; cache Gemini épinglé sur v1beta ; connexion Azure OpenAI / Foundry via Microsoft Entra ID.
-  - Divers : sessions activées par défaut ; reranker OpenRouter et Alibaba DashScope (URL native, endpoint personnalisé, instruct) ; le traçage laisse un span par tentative avec son propre usage.
+  - Sessions : activées par défaut ; les harness de coding agents (dont Amp) sauvegardent via l'API sessions ; le balayage de rétention expire aussi les tours conservés par un store mémoire ; validateurs de session et rétention par banque ; un tour repris d'un chat reprend les bons ids.
+  - Retain : les appends ajoutés en file arrivent dans l'ordre d'arrivée ; un append rejoué n'ajoute son texte qu'une fois ; le scan ne relit que les nouveaux tours.
+  - Knowledge : l'ingestion PDF/Office n'échoue plus sous Windows ; une recherche agrégée pour les vues qu'une extension d'ingestion marque comme un seul objet.
+  - Oracle : les sessions écrit/lit fonctionnent sur Oracle.
+  - Recall / recherche : recherches vchord/pgroonga/pg_search bornées sur les grosses tables ; % et _ traités comme littéraux ; planchers min_scores sur la recherche de pages et mental models ; le recall cite le score de chaque bras de fusion.
+  - Consolidation : un scope ne trouve et ne réécrit que ses propres observations ; une course replace/consolidation qui orpheline des observations est fermée.
+  - MCP / API : recall daté au fuseau de la banque, observation_scopes sur retain, outil update_document ; bulk document delete asynchrone en une opération.
+  - Coding agents / Hermes : les hooks de reprise évitent de remplacer toute la session ; un tour quittancé après le hook Stop ne réécrit pas l'historique.
+  - Pensées (thoughts) : modèle de décision qui voit le travail, 2 appels LLM par vérification, sessions indépendantes.
 
   Upstream ne publie que des titres de PR pour cette version : ce résumé est une reformulation fidèle de ces titres, pas une note officielle.
 
