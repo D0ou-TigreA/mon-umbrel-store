@@ -4,7 +4,7 @@ name: ZenNotes
 tagline: Keyboard-first Markdown notes with Vim motions
 icon: https://github.com/ZenNotes/zennotes/blob/main/apps/desktop/build/icon.png?raw=true
 category: Productivity
-version: "2.100.0"
+version: "2.101.0"
 port: 7878
 description: >-
   ZenNotes is a keyboard-first, Markdown-first notes app.
@@ -36,6 +36,22 @@ support: https://github.com/ZenNotes/zennotes/issues
 gallery:
   - https://zennotes.org/images/app.png
 releaseNotes: >-
+  ## v2.101.0 (21 décembre 2026)
+  Notes reprises de la release amont `znserver v2.101.0`.
+
+  - Serveur : le serveur garde le nom du journal « One line a day ». Si vous
+    renommez le journal dans l'application web, le nom est conservé, et
+    l'application desktop connectée au même serveur l'affiche aussi.
+  - Serveur : une ancienne application qui enregistre ses réglages sur ce
+    serveur ne réinitialise plus ce nom. Si vous renommez le dossier du
+    journal, le journal suit le renommage. Les notes restent des fichiers
+    texte simples.
+  - Serveur : correctif — avec les notes à la racine du vault, une nouvelle
+    note dans un dossier nommé Trash ou Archive n'atterrit plus dans la
+    corbeille ou les archives.
+  - Client web : le paquet embarqué passe à 2.101.0, avec « One line a day »
+    et les réglages réorganisés.
+
   ## v2.100.0 (15 décembre 2026)
   Notes reprises de la release amont `znserver v2.100.0`.
 
