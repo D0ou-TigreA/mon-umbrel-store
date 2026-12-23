@@ -15,10 +15,10 @@ category: ai
 
 name: Hindsight
 
-# Version = version de release upstream (v1.4.0, 21/12/2026) et version du tag
+# Version = version de release upstream (v1.4.1, 22/12/2026) et version du tag
 # d'image. Jamais « latest » : umbrelOS s'en sert pour détecter les mises à
 # jour, et « latest » rend l'installation non reproductible.
-version: "1.4.0"
+version: "1.4.1"
 
 tagline: Mémoire long terme pour agents IA — API, Control Plane et MCP
 
@@ -48,24 +48,19 @@ description: >-
   L'API est protégée par une clé dérivée de l'installation ; la commande pour la
   lire est dans le README du dépôt.
 
-# Notes extraites de la liste de PR générée par upstream pour v1.4.0 (corps de
-# la release GitHub, relevé le 22/12/2026), filtrées sur ce qui se voit depuis
+# Notes extraites de la liste de PR générée par upstream pour v1.4.1 (corps de
+# la release GitHub, relevé le 23/12/2026), filtrées sur ce qui se voit depuis
 # un serveur auto-hébergé. Ce n'est pas un changelog rédigé par upstream :
 # seuls les titres de PR sont publics (aucune note de version rédigée à la main).
 releaseNotes: >-
-  ## v1.4.0 (21 décembre 2026)
+  ## v1.4.1 (22 décembre 2026)
 
-  Note : un correctif de migration est inclus (view_of migration crée les tables KB mises en scène qu'un schéma ancien ne possède pas). Upstream n'annonce pas de procédure manuelle ; les migrations s'appliquent au démarrage. Sauvegardez le dossier de données avant de mettre à jour.
+  Correctifs uniquement, dont un correctif du balayage de sessions qui plantait à chaque tick sur 1.4.0. Les migrations s'appliquent au démarrage ; sauvegardez le dossier de données avant de mettre à jour.
 
-  - Sessions : activées par défaut ; les harness de coding agents (dont Amp) sauvegardent via l'API sessions ; le balayage de rétention expire aussi les tours conservés par un store mémoire ; validateurs de session et rétention par banque ; un tour repris d'un chat reprend les bons ids.
-  - Retain : les appends ajoutés en file arrivent dans l'ordre d'arrivée ; un append rejoué n'ajoute son texte qu'une fois ; le scan ne relit que les nouveaux tours.
-  - Knowledge : l'ingestion PDF/Office n'échoue plus sous Windows ; une recherche agrégée pour les vues qu'une extension d'ingestion marque comme un seul objet.
-  - Oracle : les sessions écrit/lit fonctionnent sur Oracle.
-  - Recall / recherche : recherches vchord/pgroonga/pg_search bornées sur les grosses tables ; % et _ traités comme littéraux ; planchers min_scores sur la recherche de pages et mental models ; le recall cite le score de chaque bras de fusion.
-  - Consolidation : un scope ne trouve et ne réécrit que ses propres observations ; une course replace/consolidation qui orpheline des observations est fermée.
-  - MCP / API : recall daté au fuseau de la banque, observation_scopes sur retain, outil update_document ; bulk document delete asynchrone en une opération.
-  - Coding agents / Hermes : les hooks de reprise évitent de remplacer toute la session ; un tour quittancé après le hook Stop ne réécrit pas l'historique.
-  - Pensées (thoughts) : modèle de décision qui voit le travail, 2 appels LLM par vérification, sessions indépendantes.
+  - Maintenance : le balayage de sessions ne plante plus à chaque tick sur 1.4.0.
+  - Retain : toute clé de label d'entité acceptée par la config fonctionne au retain ; un item surdimensionné sans document_id reste un seul document.
+  - Knowledge : ne pas envoyer au reranker des résultats sans rien à lire ; un PyAV manquant fait échouer le fichier une fois avec une erreur claire ; une extension d'ingestion peut déposer le fichier original ; les tags de balisage ne polluent plus les embeddings média.
+  - Hermes : les sessions atteignent le port du démon embarqué ; les résultats d'outils restent dans leur propre chat.
 
   Upstream ne publie que des titres de PR pour cette version : ce résumé est une reformulation fidèle de ces titres, pas une note officielle.
 

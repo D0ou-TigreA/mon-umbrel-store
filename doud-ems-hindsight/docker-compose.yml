@@ -86,17 +86,17 @@ services:
 
   server:
     # Image officielle « Full » (embedder BGE + reranker MiniLM embarqués).
-    # Tag = version de release upstream v1.4.0 (21/12/2026). Digest = enfant
-    # amd64/linux de l'index multi-arch relevé le 22/12/2026 par
-    # `docker manifest inspect ghcr.io/vectorize-io/hindsight:1.4.0`
+    # Tag = version de release upstream v1.4.1 (22/12/2026). Digest = enfant
+    # amd64/linux de l'index multi-arch relevé le 23/12/2026 par
+    # `docker manifest inspect ghcr.io/vectorize-io/hindsight:1.4.1`
     # (index à 4 entrées : amd64, arm64, et 2 manifests « unknown »).
     # Les deux ensemble : le tag reste lisible pour un humain, le digest empêche
     # une dérive silencieuse (l'ancien paquet utilisait `latest`).
     # ATTENTION : ce digest est celui de l'image amd64, pas celui de l'index
     # multi-arch. Sur une machine arm64 (Umbrel sur Raspberry Pi) l'image ne se
     # résoudra pas. Choix assumé pour cette installation (x86_64) ; pour
-    # remplacer par le digest d'index de `:1.4.0`.
-    image: ghcr.io/vectorize-io/hindsight:1.4.0@sha256:ec922c6a83a1198a6c1c0c45c3f98e247a165e4468e344ddabc48c605e1433d7
+    # remplacer par le digest d'index de `:1.4.1`.
+    image: ghcr.io/vectorize-io/hindsight:1.4.1@sha256:ab6613a96956bc6af104a80a1ae15c6dbaa1ec32619aa194d9b3270a908798ee
 
     # `unless-stopped` : l'app redémarre après un crash ou un reboot, mais
     # reste arrêtée si Édouard l'arrête depuis l'UI (contrairement à `always`).
