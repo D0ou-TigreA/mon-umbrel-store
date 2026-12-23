@@ -15,12 +15,12 @@ services:
       - ${APP_DATA_DIR}/data/server:/data
 
   server:
-    # Digest épinglé = manifeste amd64/linux de l'index 2.101.0
+    # Digest épinglé = manifeste amd64/linux de l'index 2.102.0
     # (index multi-arch OCI ; amd64/linux =
-    # sha256:1b37cb4a846fc875ce98348edff5dd44e87af58dce939d505996dc04392fa5a3).
+    # sha256:103b9036d5f627ed9c04fa3d39613fe74d8c3115045a81103e697a686390e348).
     # Conséquence assumée : cette épingle ne se résout PAS sur arm64
     # (Raspberry Pi) — elle vise la machine x86_64 de ce store.
-    image: adibhanna/zennotes:2.101.0@sha256:1b37cb4a846fc875ce98348edff5dd44e87af58dce939d505996dc04392fa5a3
+    image: adibhanna/zennotes:2.102.0@sha256:103b9036d5f627ed9c04fa3d39613fe74d8c3115045a81103e697a686390e348
     restart: on-failure
     stop_grace_period: 1m
     user: "1000:1000"
