@@ -4,7 +4,7 @@ name: Maple Proxy
 tagline: Proxy OpenAI-compatible local pour Maple.ai, sans interface web
 icon: https://raw.githubusercontent.com/D0ou-TigreA/mon-umbrel-store/master/doud-ems-maple-proxy/icon.png
 category: ai
-version: "0.6.3"
+version: "0.6.4"
 port: 8080
 description: >-
   Expose le proxy OpenAI-compatible de Maple.ai (maple-proxy) sur le réseau
@@ -39,16 +39,15 @@ description: >-
   amont sous licence du dépôt MaplePrivacyLabs/Maple ; le nom Maple reste celui
   du projet amont.
 releaseNotes: >-
-  ## Maple Proxy 0.6.3 (20 décembre 2026)
+  ## Maple Proxy 0.6.4 (23 décembre 2026)
 
-  - Image amont `ghcr.io/mapleprivacylabs/maple-proxy:0.6.3`, épinglée sur le
+  - Image amont `ghcr.io/mapleprivacylabs/maple-proxy:0.6.4`, épinglée sur le
     digest linux/amd64.
-  - Contenu amont : 0.6.3 est publié avec Maple Chat v3.4.13 ; les notes
-    amont mentionnent « maple-proxy 0.6.3 with hardened CLI secret redaction ».
-    Le diff amont v3.4.12→v3.4.13 inclut un durcissement des clients HTTP
-    sortants (allowlist stricte des en-têtes forwardés, caches bornés,
-    timeouts) côté opensecret. Pas de changelog dédié au proxy ; les notes
-    amont détaillées portent sur Chat.
+  - Contenu amont : 0.6.4 est livré avec Maple Chat v3.4.14 ; les notes
+    amont mentionnent « maple-proxy 0.6.4 » embarquant le SDK Rust `maple-sdk`
+    5.1.0 et la vérification Sigstore-first des releases avec repli legacy PCR0
+    sur les quatre archives natives et les builds conteneur. Pas de changelog
+    dédié au proxy ; les notes amont détaillées portent sur Chat.
   - Aucune clé Maple ajoutée, aucun changement de configuration : seuls la
     version de l'image et le digest changent.
   - Le dossier de données est conservé : faire **Update**, pas une

@@ -1,4 +1,4 @@
-# Maple Proxy 0.6.3 — paquet umbrelOS 2.0 pour le community App Store
+# Maple Proxy 0.6.4 — paquet umbrelOS 2.0 pour le community App Store
 # « Mon Store Umbrel_EMS » (id de store : doud-ems).
 #
 # Règles tenues par ce fichier :
@@ -31,12 +31,12 @@ services:
   # <app_id>_<service>_1, donc les autres apps joignent :
   #   http://doud-ems-maple-proxy_server_1:8080/v1
   server:
-    # Digest linux/amd64 du tag 0.6.3 (mesuré sur ghcr.io le 20/12/2026) :
-    #   index 0.6.3 = OCI index multi-arch (non épinglé ici)
-    #   linux/amd64 = sha256:2fed9719efe0de7b300cbc2e70553fd924b2ac518c5869caa3df0be9b808616d
-    #   linux/arm64 = sha256:401596cf320b3e7ce46948d6cdc27835478faa4aa1df9e5e73cb2c4f35378254
+    # Digest linux/amd64 du tag 0.6.4 (mesuré sur ghcr.io le 23/12/2026) :
+    #   index 0.6.4 = OCI index multi-arch (non épinglé ici)
+    #   linux/amd64 = sha256:3eece6c439cc6d9b377cea2f60aae196ff378896c73d9099af649c44c272d91c
+    #   linux/arm64 = sha256:8b7bf782fcab424e2e59085d1e2e5ce8a637f793d09f2e1c768ad53e3855f6d0
     # Épingler le manifeste amd64 : cette référence ne se résout PAS sur arm64.
-    image: ghcr.io/mapleprivacylabs/maple-proxy:0.6.3@sha256:2fed9719efe0de7b300cbc2e70553fd924b2ac518c5869caa3df0be9b808616d
+    image: ghcr.io/mapleprivacylabs/maple-proxy:0.6.4@sha256:3eece6c439cc6d9b377cea2f60aae196ff378896c73d9099af649c44c272d91c
     # Même uid/gid que `USER maple` dans l'image (lu dans /etc/passwd).
     user: "1001:1001"
     restart: unless-stopped
