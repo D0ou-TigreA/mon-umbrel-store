@@ -4,7 +4,7 @@ name: ZenNotes
 tagline: Keyboard-first Markdown notes with Vim motions
 icon: https://github.com/ZenNotes/zennotes/blob/main/apps/desktop/build/icon.png?raw=true
 category: Productivity
-version: "2.102.0"
+version: "2.102.1"
 port: 7878
 description: >-
   ZenNotes is a keyboard-first, Markdown-first notes app.
@@ -36,6 +36,20 @@ support: https://github.com/ZenNotes/zennotes/issues
 gallery:
   - https://zennotes.org/images/app.png
 releaseNotes: >-
+  ## v2.102.1 (23 décembre 2026)
+  Notes reprises de la release amont `znserver v2.102.1`. Le serveur
+  fonctionne comme en 2.102.0 ; cette version met à jour l'application
+  navigateur embarquée.
+
+  - Client web : le paquet embarqué passe à 2.102.1
+    (`web-2.102.1-web.h76b2ef5a43a16c9e`). La barre latérale Minimal gagne
+    de la place : le nom du vault est sur sa propre ligne en bas de la
+    barre (lisible et changeable dans une sidebar étroite), et les outils
+    forment deux rangées d'icônes en haut qui restent visibles.
+  - Serveur : aucun changement annoncé en amont ; la release indique que
+    le serveur se comporte comme en 2.102.0.
+  - Notes toujours en fichiers texte simples.
+
   ## v2.102.0 (22 décembre 2026)
   Notes reprises de la release amont `znserver v2.102.0`.
 
