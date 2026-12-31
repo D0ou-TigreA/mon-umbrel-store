@@ -4,7 +4,7 @@ name: ZenNotes
 tagline: Keyboard-first Markdown notes with Vim motions
 icon: https://github.com/ZenNotes/zennotes/blob/main/apps/desktop/build/icon.png?raw=true
 category: Productivity
-version: "2.103.0"
+version: "2.104.0"
 port: 7878
 description: >-
   ZenNotes is a keyboard-first, Markdown-first notes app.
@@ -36,6 +36,21 @@ support: https://github.com/ZenNotes/zennotes/issues
 gallery:
   - https://zennotes.org/images/app.png
 releaseNotes: >-
+  ## v2.104.0 (31 décembre 2026)
+  Notes reprises de la release amont `znserver v2.104.0`.
+
+  - Serveur : les recherches via `/mcp` signalent quand elles ont été coupées.
+    Une recherche par titre listait 20 notes même quand 30 correspondaient, sans
+    le dire. Une liste tronquée est désormais suivie d'une ligne du type
+    « Only 20 of 30 matching notes are listed. Pass a higher limit for the rest. »
+    (issue amont #1208).
+  - Client web : les replis (folds) restent repliés dans le navigateur. Une
+    liste, un callout ou un bloc de code replié plus bas dans une note se
+    rouvrait après un rechargement.
+  - Client web : le paquet embarqué passe à 2.104.0
+    (`web-2.104.0-web.h83098f8828567fd8`).
+  - Notes toujours en fichiers texte simples.
+
   ## v2.103.0 (29 décembre 2026)
   Notes reprises de la release amont `znserver v2.103.0`.
 
