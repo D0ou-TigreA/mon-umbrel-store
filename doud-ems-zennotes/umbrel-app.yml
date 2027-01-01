@@ -4,7 +4,7 @@ name: ZenNotes
 tagline: Keyboard-first Markdown notes with Vim motions
 icon: https://github.com/ZenNotes/zennotes/blob/main/apps/desktop/build/icon.png?raw=true
 category: Productivity
-version: "2.104.0"
+version: "2.105.0"
 port: 7878
 description: >-
   ZenNotes is a keyboard-first, Markdown-first notes app.
@@ -36,6 +36,21 @@ support: https://github.com/ZenNotes/zennotes/issues
 gallery:
   - https://zennotes.org/images/app.png
 releaseNotes: >-
+  ## v2.105.0 (31 décembre 2026)
+  Notes reprises de la release amont `znserver v2.105.0`.
+
+  - Serveur : ouvrir un vault n'ajoute plus de dossiers vides. Inbox,
+    Quick Notes, Archive et Trash n'apparaissent que lorsqu'une première note
+    y est déposée. La note de bienvenue n'est ajoutée que dans un dossier
+    complètement vide, jamais dans un dépôt git (issue amont #1204).
+  - Serveur : les signes de voyelle des tags sont conservés. Un tag comme
+    `#काम` était listé `#क`. Les tags en devanagari, thaï et autres écritures
+    avec signes sont désormais lus en entier, dans l'app web et via `/mcp`
+    (PR amont #1197).
+  - Client web : le paquet embarqué passe à 2.105.0
+    (`web-2.105.0-web.h1c6452e869b1d055`).
+  - Notes toujours en fichiers texte simples.
+
   ## v2.104.0 (31 décembre 2026)
   Notes reprises de la release amont `znserver v2.104.0`.
 
